@@ -54,7 +54,17 @@ jobs:
         continue-on-error: true
 
       - name: Create env file
-        run: echo "${{ secrets.REACT_ENV }}" > .env
+        env:
+          # Bot-check secret for the form routes (src/server/botGuard.js),
+          # kept as its own GitHub secret so REACT_ENV needn't change
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+        run: |
+          echo "${{ secrets.REACT_ENV }}" > .env
+          if [ -n "$TURNSTILE_SECRET_KEY" ]; then
+            printf 'TURNSTILE_SECRET_KEY=%s\n' "$TURNSTILE_SECRET_KEY" >> .env
+          else
+            echo "::warning::TURNSTILE_SECRET_KEY secret is not set; website forms will refuse submissions"
+          fi
 
       - name: Build project
         run: npm run build

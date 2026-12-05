@@ -14,17 +14,16 @@
 //   4. calls botRef.current.reset() after every attempt, because a token
 //      can be used only once.
 //
-// Keys: NEXT_PUBLIC_TURNSTILE_SITE_KEY here, TURNSTILE_SECRET_KEY on the
-// server. In development without keys, Cloudflare's test keys are used (they
-// always pass). In production without keys the forms cannot send: set both
-// keys before deploying.
+// Keys: the Turnstile site key is below (NEXT_PUBLIC_TURNSTILE_SITE_KEY
+// overrides it). The secret key is never in the code: the server reads it
+// from TURNSTILE_SECRET_KEY, which the deploy workflow adds to .env from the
+// GitHub secret of the same name.
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 
-const TEST_SITE_KEY = "1x00000000000000000000AA"; // Cloudflare test key, always passes
-const SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
-  (process.env.NODE_ENV !== "production" ? TEST_SITE_KEY : "");
+// The site key is public (every visitor's browser sees it), so it is kept
+// in the code as well. The environment variable, if set, wins.
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "0x4AAAAAAGg_ZRTM0lM_w0Oe";
 
 const SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
