@@ -3,14 +3,13 @@
 // a per-IP rate limit and the Cloudflare Turnstile token check.
 //
 // Environment (server):
-//   TURNSTILE_SECRET_KEY  Cloudflare Turnstile secret key. Required in
-//                         production; without it every submission is refused.
+//   TURNSTILE_SECRET_KEY  Optional, overrides the secret key below.
 //   LEAD_RATE_LIMIT       Optional, submissions per IP per 10 minutes (default 10)
 
-const TEST_SECRET = "1x0000000000000000000000000000000AA"; // pairs with the test site key
+// Kept in the code at the site owner's request, so deploys work without any
+// .env setup. The TURNSTILE_SECRET_KEY environment variable, if set, wins.
 const SECRET =
-  process.env.TURNSTILE_SECRET_KEY ||
-  (process.env.NODE_ENV !== "production" ? TEST_SECRET : "");
+  process.env.TURNSTILE_SECRET_KEY || "0x4AAAAAAGg_ZeHSLXpNvS-lorFdHEcLZxQ";
 
 export const BOT_MESSAGE = "We couldn't confirm you're not a robot. Please try again.";
 export const NOT_CONFIGURED_MESSAGE =

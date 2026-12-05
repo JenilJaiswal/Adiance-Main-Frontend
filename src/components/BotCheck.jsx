@@ -14,10 +14,9 @@
 //   4. calls botRef.current.reset() after every attempt, because a token
 //      can be used only once.
 //
-// Keys: the Turnstile site key is below (NEXT_PUBLIC_TURNSTILE_SITE_KEY
-// overrides it). The secret key is never in the code: the server reads it
-// from TURNSTILE_SECRET_KEY, which the deploy workflow adds to .env from the
-// GitHub secret of the same name.
+// Keys: the Turnstile site key is below and the secret key is in
+// src/server/botGuard.js. The environment variables
+// NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY override them.
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 

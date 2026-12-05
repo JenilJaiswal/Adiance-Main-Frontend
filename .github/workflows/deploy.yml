@@ -62,8 +62,6 @@ jobs:
           echo "${{ secrets.REACT_ENV }}" > .env
           if [ -n "$TURNSTILE_SECRET_KEY" ]; then
             printf 'TURNSTILE_SECRET_KEY=%s\n' "$TURNSTILE_SECRET_KEY" >> .env
-          else
-            echo "::warning::TURNSTILE_SECRET_KEY secret is not set; website forms will refuse submissions"
           fi
 
       - name: Build project
