@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import BotCheck, { sendLead } from "@/components/BotCheck";
 
-const ENDPOINT = "https://backend.adiance.com:443/api/send-email-adiance";
 const SOURCE = "Adiance Website-(IFSEC India 2026 Landing Page)";
 
 const REQUIREMENTS = [
@@ -40,7 +40,9 @@ export default function EnquiryForm() {
   });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | done | failed
+  const [failMessage, setFailMessage] = useState("");
   const doneRef = useRef(null);
+  const botRef = useRef(null);
 
   const onChange = (e) => {
     const { name, value } = e.target;
@@ -68,14 +70,13 @@ export default function EnquiryForm() {
     }
 
     setStatus("sending");
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    setFailMessage("");
 
     try {
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const token = await botRef.current?.getToken();
+      const [res] = await sendLead(token, [{
+        to: "send-email-adiance",
+        body: {
           name: values.name.trim(),
           company: values.company.trim(),
           email: values.email.trim(),
@@ -94,9 +95,8 @@ export default function EnquiryForm() {
           formType: "IFSEC India 2026 Meeting Request",
           booth: "Booth E10, Hall 5GF",
           businessUnit: "Adiance Technologies Pvt Ltd",
-        }),
-        signal: controller.signal,
-      });
+        },
+      }]);
       if (!res.ok) throw new Error(`Enquiry API returned ${res.status}`);
 
       // Success only: now (and only now) count the lead.
@@ -123,9 +123,10 @@ export default function EnquiryForm() {
       setStatus("done");
       setTimeout(() => doneRef.current && doneRef.current.focus(), 50);
     } catch (err) {
+      setFailMessage(err.status ? err.message : "");
       setStatus("failed");
     } finally {
-      clearTimeout(timer);
+      botRef.current?.reset();
     }
   };
 
@@ -237,10 +238,12 @@ export default function EnquiryForm() {
         />
       </div>
 
+      <BotCheck ref={botRef} action="ifsec26_enquiry" />
+
       {status === "failed" ? (
         <div className="ifsec26-alert" role="alert">
-          Sorry, your request could not be sent. Please try again, or write to
-          contact@adiance.com or WhatsApp +91 968 777 9999.
+          {failMessage ||
+            "Sorry, your request could not be sent. Please try again, or write to contact@adiance.com or WhatsApp +91 968 777 9999."}
         </div>
       ) : null}
 

@@ -2,12 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import ThankYou from "./ThankYou";
-import axios from "axios";
 import "./EventMainDash.css";
 import { trackEvent } from "@/seo/trackEvent";
-
-const API_URL = "https://backend.adiance.com:443/api";
-// const API_URL = "http://localhost:5000/api";
+import BotCheck, { sendLead } from "@/components/BotCheck";
 
 // IFSEC India 2026 popup. Loaded by EventPopupLoader.jsx (mounted in
 // app/layout.js) once the page has finished loading.
@@ -75,6 +72,7 @@ const EventMainDash = () => {
     timeSlot: "",
   });
   const dialogRef = useRef(null);
+  const botRef = useRef(null);
 
   // Open only once the image is downloaded and decoded, so the popup appears
   // fully drawn instead of painting in. If the image fails, don't show it.
@@ -142,7 +140,9 @@ const EventMainDash = () => {
         formType: "IFSEC Event",
       };
 
-      await axios.post(`${API_URL}/send-email-adiance`, payload);
+      const token = await botRef.current?.getToken();
+      const [res] = await sendLead(token, [{ to: "send-email-adiance", body: payload }]);
+      if (!res.ok) throw new Error(`Email API returned ${res.status}`);
       // ADI-002: IFSEC slot bookings were not tracked in GA4.
       trackEvent("ifsec_booking_submit_success", {
         form_name: "ifsec_popup_booking",
@@ -153,9 +153,10 @@ const EventMainDash = () => {
       setIsSubmitted(true);
     } catch (error) {
       console.error("Error submitting form:", error);
-      setSubmitError("Something went wrong. Please try again.");
+      setSubmitError(error.status ? error.message : "Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
+      botRef.current?.reset();
     }
   };
 
@@ -308,6 +309,8 @@ const EventMainDash = () => {
                         ))}
                       </select>
                     </label>
+
+                    <BotCheck ref={botRef} action="ifsec_popup" style={{ gridColumn: "1 / -1" }} />
 
                     <button
                       type="submit"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "@/compat/react-router-dom";
 import {
   Box,
@@ -26,8 +26,8 @@ import {
   CheckCircleOutline,
   ErrorOutline,
 } from "@mui/icons-material";
-import axios from "axios";
 import Honeypot, { isHoneypotFilled } from "../Honeypot";
+import BotCheck, { sendLead } from "../BotCheck";
 import { BiSolidCctv } from "react-icons/bi";
 
 const BuyBackHeroSection = () => {
@@ -43,6 +43,7 @@ const BuyBackHeroSection = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  const botRef = useRef(null);
   const [popupOpen, setPopupOpen] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -61,10 +62,10 @@ const BuyBackHeroSection = () => {
     setPopupMessage("");
 
     try {
-      const response = await axios.post(
-        "https://backend.adiance.com:443/api/buy-back/buyback-form",
-        formData
-      );
+      const token = await botRef.current?.getToken();
+      const [response] = await sendLead(token, [
+        { to: "buyback-form", body: formData },
+      ]);
 
       if (response.status === 201) {
         setIsSuccess(true);
@@ -85,8 +86,11 @@ const BuyBackHeroSection = () => {
         setPopupMessage("Something went wrong. Please try again.");
       }
     } catch (error) {
-      setPopupMessage("Failed to submit. Please check your details and try again.");
+      setPopupMessage(
+        error.status ? error.message : "Failed to submit. Please check your details and try again."
+      );
     } finally {
+      botRef.current?.reset();
       setLoading(false);
     }
   };
@@ -315,6 +319,8 @@ const BuyBackHeroSection = () => {
                     },
                   }}
                 />
+
+                <BotCheck ref={botRef} action="buyback" />
 
                 {/* Submit Button */}
                 <Button

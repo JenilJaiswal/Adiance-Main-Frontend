@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import axios from "axios";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "@/compat/react-router-dom";
 import { trackEvent } from "@/seo/trackEvent";
 import Honeypot, { isHoneypotFilled } from "./Honeypot";
+import BotCheck, { sendLead } from "./BotCheck";
 
 // MUI Components
 import {
@@ -71,12 +71,7 @@ const ContactZoho = () => {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-
-  // API URLs remain the same
-  const EMS_API_URL = "https://backend.adiance.com:443/api/crm-lead";
-
-  // const ADIANCE_EMAIL_URL = "http://localhost:5000/api/send-email-adiance";
-  const ADIANCE_EMAIL_URL = "https://backend.adiance.com:443/api/send-email-adiance"
+  const botRef = useRef(null);
 
   // handleChange logic remains identical
   const handleChange = (e) => {
@@ -166,12 +161,6 @@ const ContactZoho = () => {
     setIsLoading(true);
 
     try {
-      const emailPromise = fetch(ADIANCE_EMAIL_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
       const crmPayload = {
         name: formData.name,
         mobile: formData.phone,
@@ -186,9 +175,12 @@ const ContactZoho = () => {
         customerQuantity: formData.customerQuantity,
         domain: "Adiance",
       };
-      const crmPromise = axios.post(EMS_API_URL, crmPayload);
-
-      const [emailRes, crmRes] = await Promise.all([emailPromise, crmPromise]);
+      // Both go through /api/lead, which checks the bot token first
+      const token = await botRef.current?.getToken();
+      const [emailRes, crmRes] = await sendLead(token, [
+        { to: "send-email-adiance", body: formData },
+        { to: "crm-lead", body: crmPayload },
+      ]);
 
       if (!emailRes.ok) throw new Error("Email API failed");
       if (!(crmRes.status === 200 || crmRes.status === 201))
@@ -216,6 +208,8 @@ const ContactZoho = () => {
         severity: "error",
       });
       setIsLoading(false);
+    } finally {
+      botRef.current?.reset();
     }
   };
 
@@ -424,6 +418,7 @@ const ContactZoho = () => {
                 />
               </Grid>
             </Grid>
+            <BotCheck ref={botRef} action="contact" style={{ marginTop: 16 }} />
             <Button
               type="submit"
               variant="contained"

@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from '@/compat/react-router-dom';
 import {
   Box,
@@ -11,13 +10,13 @@ import {
   Alert,
   CircularProgress
 } from '@mui/material';
-import { sendContactEmail } from '../AdianceAdmin/api/blogs';
 import Honeypot, { isHoneypotFilled } from './Honeypot';
-
-const EMS_API_URL = `${process.env.NEXT_PUBLIC_API_URL || "https://backend.adiance.com:443/api"}/crm-lead`;
+import BotCheck, { sendLead } from './BotCheck';
 
 const ContactForm = ({ redirectUrl = "/thank-you" }) => {
   const navigate = useNavigate();
+  const botRef = useRef(null);
+  const [errorMessage, setErrorMessage] = useState('');
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -68,10 +67,17 @@ const ContactForm = ({ redirectUrl = "/thank-you" }) => {
     setSubmitStatus(null);
 
     try {
-      // 1. Send the Contact Email (as you were doing)
-      const emailPromise = sendContactEmail(formData);
+      // 1. Contact email (same payload sendContactEmail used to send)
+      const emailPayload = {
+        name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+        formType: "Adiance Website-(Blog)",
+        domain: "Adiance",
+      };
 
-      // 2. Prepare and send CRM Payload
+      // 2. CRM lead
       const crmPayload = {
         name: formData.fullName, // Blog uses fullName
         mobile: formData.phone,
@@ -87,11 +93,13 @@ const ContactForm = ({ redirectUrl = "/thank-you" }) => {
         domain: "Adiance",
       };
 
-      // Using axios for CRM as seen in your contact page code
-      const crmPromise = axios.post(EMS_API_URL, crmPayload);
-
-      // 3. Wait for both to finish
-      await Promise.all([emailPromise, crmPromise]);
+      // 3. Both go through /api/lead, which checks the bot token first
+      const token = await botRef.current?.getToken();
+      const results = await sendLead(token, [
+        { to: "send-email-adiance", body: emailPayload },
+        { to: "crm-lead", body: crmPayload },
+      ]);
+      if (!results.every((r) => r.ok)) throw new Error("Lead API failed");
 
       // Success Actions
       setFormData({
@@ -106,8 +114,12 @@ const ContactForm = ({ redirectUrl = "/thank-you" }) => {
 
     } catch (error) {
       console.error("Submission Error:", error);
+      // Bot check / rate limit / network messages are written for visitors
+      setErrorMessage(error.status ? error.message : '');
       setSubmitStatus('error');
       setIsSubmitting(false);
+    } finally {
+      botRef.current?.reset();
     }
   };
 
@@ -153,7 +165,7 @@ const ContactForm = ({ redirectUrl = "/thank-you" }) => {
 
       {submitStatus === 'error' && (
         <Alert severity="error" sx={{ marginBottom: '16px' }}>
-          Sorry, there was an error sending your message. Please try again.
+          {errorMessage || 'Sorry, there was an error sending your message. Please try again.'}
         </Alert>
       )}
 
@@ -252,6 +264,8 @@ const ContactForm = ({ redirectUrl = "/thank-you" }) => {
             },
           }}
         />
+
+        <BotCheck ref={botRef} action="blog_contact" style={{ marginBottom: '12px' }} />
 
         <Button
           type="submit"

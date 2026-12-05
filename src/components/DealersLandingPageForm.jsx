@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   TextField,
   Button,
@@ -25,6 +25,7 @@ import { CheckCircleOutline, ErrorOutline } from "@mui/icons-material";
 import { useNavigate } from "@/compat/react-router-dom";
 import { trackEvent } from "@/seo/trackEvent";
 import Honeypot, { isHoneypotFilled } from "./Honeypot";
+import BotCheck, { sendLead } from "./BotCheck";
 
 
 const DealersLandingPageForm = () => {
@@ -127,6 +128,7 @@ const DealersLandingPageForm = () => {
   });
 
   const [loading, setLoading] = useState(false); // Track submission state
+  const botRef = useRef(null);
   const [popupOpen, setPopupOpen] = useState(false); // Controls the dialog visibility
   const [popupMessage, setPopupMessage] = useState(""); // Stores response message
 
@@ -161,12 +163,11 @@ const DealersLandingPageForm = () => {
     setPopupMessage(""); // Reset previous message
 
     try {
-      const response = await fetch(
-        "https://backend.adiance.com/api/dealer-contact",
+      const token = await botRef.current?.getToken();
+      const [response] = await sendLead(token, [
         {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+          to: "dealer-contact",
+          body: {
             ...formData,
             // The dealer API was built for Indian partners. Send a clear
             // placeholder instead of an empty GST number for other
@@ -176,11 +177,11 @@ const DealersLandingPageForm = () => {
             message: `Country: ${formData.country}${
               formData.message ? `\n\n${formData.message}` : ""
             }`,
-          }),
-        }
-      );
+          },
+        },
+      ]);
 
-      const data = await response.json();
+      const data = response.data || {};
       if (response.ok) {
         trackEvent("partner_form_submit_success", {
           form_name: "partner_form",
@@ -192,8 +193,11 @@ const DealersLandingPageForm = () => {
         setPopupMessage(data.error || "Something went wrong.");
       }
     } catch (error) {
-      setPopupMessage("Failed to submit form. Please try again later.");
+      setPopupMessage(
+        error.status ? error.message : "Failed to submit form. Please try again later."
+      );
     } finally {
+      botRef.current?.reset();
       setLoading(false);
       setPopupOpen(true); // Open the popup with the response message
     }
@@ -492,6 +496,8 @@ const DealersLandingPageForm = () => {
               </Typography>
             }
           />
+
+          <BotCheck ref={botRef} action="partner" style={{ margin: "8px 0" }} />
 
           <Button
             type="submit"

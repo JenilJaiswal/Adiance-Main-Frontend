@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
 import { trackEvent } from "@/seo/trackEvent";
 import Honeypot, { isHoneypotFilled } from "@/components/Honeypot";
+import BotCheck, { sendLead } from "@/components/BotCheck";
 
 const CAMERA_OPTIONS = [
   "Edge AI Bullet (S-Series)",
@@ -16,9 +17,8 @@ const CAMERA_OPTIONS = [
   "I'm not sure — recommend one",
 ];
 
-const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || "https://backend.adiance.com";
-
 export default function ClientForm() {
+  const botRef = useRef(null);
   const [form, setForm] = useState({
     name: "",
     company: "",
@@ -61,11 +61,8 @@ export default function ClientForm() {
         source: "Adiance Website — Sample Request",
         businessUnit: "Adiance Technologies Pvt Ltd",
       };
-      const res = await fetch(`${BACKEND}/api/crm-lead`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const token = await botRef.current?.getToken();
+      const [res] = await sendLead(token, [{ to: "crm-lead", body: payload }]);
       if (!res.ok) throw new Error("Submission failed");
       // ADI-002: this form shows its thank-you message on the same URL, so
       // GTM can't detect it from a page view. Push explicit events instead.
@@ -77,7 +74,12 @@ export default function ClientForm() {
       trackEvent("generate_lead", { lead_source: "sample_request" });
       setStatus({ phase: "success", msg: "" });
     } catch (err) {
-      setStatus({ phase: "error", msg: "Something went wrong. Email sales@adiance.com directly." });
+      setStatus({
+        phase: "error",
+        msg: err.status ? err.message : "Something went wrong. Email sales@adiance.com directly.",
+      });
+    } finally {
+      botRef.current?.reset();
     }
   };
 
@@ -140,6 +142,7 @@ export default function ClientForm() {
             <label style={{ display: "block", fontSize: 14, fontWeight: 600, marginBottom: 6 }}>Notes <span style={{ color: "#888", fontWeight: 400 }}>(optional)</span></label>
             <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} placeholder="Use case, project, target launch date — anything that helps us recommend the right sample SKU." style={{ ...inputStyle, fontFamily: "inherit", resize: "vertical" }} />
           </div>
+          <BotCheck ref={botRef} action="sample_request" style={{ marginBottom: 14 }} />
           {status.phase === "error" && <div style={{ color: "#BF0603", marginBottom: 14, fontSize: 14 }}>{status.msg}</div>}
           <button type="submit" disabled={status.phase === "loading"} style={{
             background: "#BF0603", color: "#FFF", border: 0, padding: "13px 28px",
