@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useRef, useState, useEffect } from "react";
 import {
   Box,
@@ -21,8 +23,9 @@ import { LoadingButton } from "@mui/lab"; // For button with loading state
 import { FiPaperclip } from "react-icons/fi";
 import CloseIcon from "@mui/icons-material/Close";
 import { Helmet } from "react-helmet";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/compat/react-router-dom";
 import { getJobs } from "../../../AdianceAdmin/api/jobs";
+import BotCheck, { BOT_CHECK_FAILED_MESSAGE } from "../../BotCheck";
 
 const CareerOportunity = () => {
   const navigate = useNavigate();
@@ -38,6 +41,7 @@ const CareerOportunity = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const botRef = useRef(null);
   const [form, setForm] = useState({
     fullName: "",
     yearsOfExperience: "",
@@ -119,13 +123,14 @@ const CareerOportunity = () => {
     if (resumeFile) formData.append("resume", resumeFile);
 
     try {
-      const response = await fetch(
-        "https://vmukti.com/backend/api/send-email-career-adiance",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      // Goes through /api/career-apply, which checks the bot token first
+      const token = await botRef.current?.getToken();
+      if (!token) throw new Error(BOT_CHECK_FAILED_MESSAGE);
+      formData.append("cf_token", token);
+      const response = await fetch("/api/career-apply", {
+        method: "POST",
+        body: formData,
+      });
       if (!response.ok) {
         let errorData = {};
         try {
@@ -159,6 +164,7 @@ const CareerOportunity = () => {
       });
       console.error("Submission error:", err);
     } finally {
+      botRef.current?.reset();
       setIsSubmitting(false);
     }
   };
@@ -521,6 +527,7 @@ const CareerOportunity = () => {
                   </FormControl>
                 </Grid>
               </Grid>
+              <BotCheck ref={botRef} action="career" style={{ marginTop: 16 }} />
             </DialogContent>
 
             <DialogActions sx={{ p: 3 }}>

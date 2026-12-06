@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
@@ -5,7 +7,7 @@ import { background } from "@chakra-ui/react";
 import { transform } from "framer-motion";
 
 const Certifications = () => {
-    const [screenWidth, setScreenWidth] = React.useState(window.innerWidth);
+    const [screenWidth, setScreenWidth] = React.useState(() => (typeof window !== "undefined" ? window.innerWidth : 1280));
 
     React.useEffect(() => {
         const handleResize = () => {
@@ -22,11 +24,11 @@ const Certifications = () => {
     const imageSize = screenWidth > 768 ? 100 : 50;
 
     const images = [
-        "images/Home_ISO.png",
-        "images/Home_RoHS.png",
-        "images/Home_BIS.png",
-        "images/Home_FCC.png",
-        "images/Home_CE.png",
+        "images/Home_ISO.webp",
+        "images/Home_RoHS.webp",
+        "images/Home_BIS.webp",
+        "images/Home_FCC.webp",
+        "images/Home_CE.webp",
     ];
 
     const imageStyle = {
@@ -59,7 +61,7 @@ const Certifications = () => {
                 }}
             >
                 <Grid item xs={12} sm={12}>
-                    <Typography
+                    <Typography component="div"
                         variant="h5"
                         gutterBottom
                         style={{

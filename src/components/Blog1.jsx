@@ -1,12 +1,15 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-import Header from "./Header";
-import Footer from "./Footer";
+import { useParams } from "@/compat/react-router-dom";
+import Header from "./Header/Header.jsx";
+import Footer from "./Footer/Footer.jsx";
 import { Typography, Chip, Box, Grid, Container } from "@mui/material";
 import { Label } from "@mui/icons-material"; // Import icons
 import { Helmet } from "react-helmet-async";
 import BlogFaq from "./BlogFaq.jsx";
-import { useLocation } from "react-router-dom";
+import Breadcrumb from "./Breadcrumb";
+import { useLocation } from "@/compat/react-router-dom";
 import { getBlogByUrlWords } from "../AdianceAdmin/api/blogs";
 import TableOfContents from "./TableOfContents";
 import ContactForm from "./ContactForm";
@@ -20,9 +23,8 @@ const Blog1 = () => {
   const location = useLocation();
   const canonicalUrl = `https://www.adiance.com${location.pathname}`;
   const currentUrl = canonicalUrl;
-  const IMAGE_BASE_URL = (
-    "https://backend.adiance.com:443/images" || "http://localhost:5000/uploads"
-  ).replace(/\/$/, "");
+  const BACKEND_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+  const IMAGE_BASE_URL = `${BACKEND_BASE_URL}/images`;
 
   // Generate OG image URL
   const mainImageOg = blog?.content?.mainImage
@@ -30,10 +32,11 @@ const Blog1 = () => {
       /^\/?(images\/)?/,
       ""
     )}`
-    : "https://www.adiance.com/images/Logo.png";
+    : "https://www.adiance.com/images/Logo.webp";
 
   useEffect(() => {
     if (!slug) return;
+    window.prerenderReady = false;
     const fetchBlog = async () => {
       try {
         setLoading(true);
@@ -51,15 +54,39 @@ const Blog1 = () => {
         setError(err.message || "Failed to fetch blog");
       } finally {
         setLoading(false);
+        window.prerenderReady = true;
       }
     };
     fetchBlog();
   }, [slug]);
 
   if (loading) return <div>Loading...</div>;
-  if (error)
-    return <div style={{ padding: "2rem", color: "red" }}>{error}</div>;
-  if (!blog) return null;
+  if (error || !blog) {
+    return (
+      <div>
+        <Header hideBreadcrumb />
+        <div style={{ padding: '120px 20px', textAlign: 'center', minHeight: '60vh' }}>
+          <h1 style={{ fontSize: '3rem', marginBottom: '1rem', color: '#333' }}>404</h1>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '2rem', color: '#666' }}>Blog Post Not Found</h2>
+          <p style={{ fontSize: '1rem', color: '#666', marginBottom: '2rem', maxWidth: '600px', margin: '0 auto 2rem' }}>
+            The blog post you're looking for doesn't exist or has been removed.
+          </p>
+          <a href="/blog" style={{
+            display: 'inline-block',
+            padding: '12px 24px',
+            backgroundColor: '#bf0603',
+            color: 'white',
+            textDecoration: 'none',
+            borderRadius: '6px',
+            fontSize: '1rem'
+          }}>
+            Back to Blog
+          </a>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   // Function to render bold words in the paragraph
   // Function to render bold words in the paragraph
@@ -114,7 +141,25 @@ const Blog1 = () => {
         return <br key={key} />;
       }
 
-      let el = <span style={style}>{leaf.text || ""}</span>;
+      // CONTENT-001: some CMS payloads have shipped this field as a rich
+      // object (e.g. { text: "..." }) or an array of such objects instead of
+      // a plain string. Rendering that directly used to fall through to JS's
+      // default toString() coercion, which prints literal "[object Object]"
+      // (or a comma-joined run of them for an array) straight onto the page.
+      // Extract the real string instead of trusting the shape.
+      const safeText = (() => {
+        const t = leaf.text;
+        if (typeof t === "string" || typeof t === "number") return t;
+        if (Array.isArray(t)) {
+          return t
+            .map((entry) => (entry && typeof entry === "object" ? entry.text ?? "" : entry ?? ""))
+            .join(" ");
+        }
+        if (t && typeof t === "object") return t.text ?? "";
+        return "";
+      })();
+
+      let el = <span style={style}>{safeText}</span>;
       if (leaf.code) el = <code key={`${key}-code`}>{el}</code>;
       if (leaf.bold) el = <strong key={`${key}-bold`}>{el}</strong>;
       if (leaf.italic) el = <em key={`${key}-italic`}>{el}</em>;
@@ -127,17 +172,31 @@ const Blog1 = () => {
       if (node.text !== undefined) return renderLeaf(node, `leaf-${idx}`);
       const align = node.align || node.textAlign || undefined;
       switch (node.type) {
-        case "link":
+        case "link": {
+          // ADI-009 (2026-11-14): some CMS links were saved as
+          // "www.adiance.com/..." with no scheme, so browsers resolved them
+          // relative to /blog/ (→ /blog/www.adiance.com, a 404 in GSC).
+          // Normalise the href, and keep links to our own site in the same
+          // tab (internal links should not open a new window).
+          const rawUrl = typeof node.url === "string" ? node.url.trim() : "";
+          let href = /^www\./i.test(rawUrl) ? `https://${rawUrl}` : rawUrl;
+          const internalMatch = href.match(
+            /^https?:\/\/(?:www\.)?adiance\.com(\/[^\s]*)?$/i
+          );
+          if (internalMatch) href = internalMatch[1] || "/";
+          const isInternal = href.startsWith("/") && !href.startsWith("//");
           return (
             <a
               key={`link-${idx}`}
-              href={node.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={href}
+              {...(isInternal
+                ? {}
+                : { target: "_blank", rel: "noopener noreferrer" })}
             >
               {renderChildren(node.children)}
             </a>
           );
+        }
         case "bulleted-list":
         case "unordered-list":
           return (
@@ -227,14 +286,15 @@ const Blog1 = () => {
         <title>
           {blog.content?.metaTitle ||
             blog.metadata?.metaTitle ||
-            "Default Title my name is again default title"}
+            blog.content?.title ||
+            "Adiance Blog"}
         </title>
         <meta
           name="description"
           content={
             blog.content?.metaDescription ||
             blog.metadata?.metaDescription ||
-            "Default Description"
+            ""
           }
         />
         <meta name="robots" content="index, follow" />
@@ -243,7 +303,8 @@ const Blog1 = () => {
           content={
             blog.content?.metaTitle ||
             blog.metadata?.metaTitle ||
-            "Default OG Title"
+            blog.content?.title ||
+            ""
           }
         />
         <meta
@@ -251,22 +312,23 @@ const Blog1 = () => {
           content={
             blog.content?.metaDescription ||
             blog.metadata?.metaDescription ||
-            "Default OG Description"
+            ""
           }
         />
         <meta property="og:url" content={currentUrl} />
-        <meta property="og:type" content="blog" />
-        <meta property="og:site_name" content="Adiance Technology" />
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content="Adiance Technologies" />
         <meta property="og:image" content={mainImageOg} />
         <meta property="og:locale" content="en_US" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@adiance" />
+        <meta name="twitter:site" content="@adiancetech" />
         <meta
           name="twitter:title"
           content={
             blog.content?.metaTitle ||
             blog.metadata?.metaTitle ||
-            "Default Twitter Title"
+            blog.content?.title ||
+            ""
           }
         />
         <meta
@@ -274,31 +336,56 @@ const Blog1 = () => {
           content={
             blog.content?.metaDescription ||
             blog.metadata?.metaDescription ||
-            "Default Twiter Description"
+            ""
           }
         />
         <meta name="twitter:image" content={mainImageOg} />
-        <link rel="canonical" href={`${currentUrl}`} />
-      </Helmet>
-      <script>
+        {/*
+          Canonical, Article/BlogPosting and BreadcrumbList JSON-LD are all
+          emitted server-side by app/blog/[urlTitle]/page.jsx. They were being
+          defined a second time here, client-side, with a competing canonical.
+          CMS-injected per-post schemas below are unique and stay.
+        */}
+
+        {/* CMS-injected schemas.
+            ADI-016 (16 Nov 2026): editors sometimes paste the schema WITH its
+            own <script> tags, which produced invalid JSON-LD ("Unparsable
+            structured data" in GSC). Strip any wrapper tags, only output
+            valid JSON, and skip types the server already emits
+            (BlogPosting/Article/Breadcrumb always; FAQPage when the post has
+            a FAQ block) so Google never sees duplicates. */}
         {Array.isArray(blog.content?.schemas) &&
           blog.content.schemas.map((item, index) => {
             if (!item.content) return null;
+            const raw =
+              typeof item.content === "string"
+                ? item.content
+                : item.content?.schemaData || "";
+            const cleaned = String(raw)
+              .replace(/<\/?script[^>]*>/gi, "")
+              .trim();
+            if (!cleaned) return null;
+            let data;
+            try {
+              data = JSON.parse(cleaned);
+            } catch {
+              return null;
+            }
+            const types = []
+              .concat(data?.["@graph"] || data)
+              .flatMap((d) => [].concat(d?.["@type"] || []));
+            const serverTypes = ["BlogPosting", "Article", "NewsArticle", "BreadcrumbList"];
+            if (blog.content?.faqs?.items?.length) serverTypes.push("FAQPage");
+            if (types.length && types.every((t) => serverTypes.includes(t))) return null;
             return (
-              <script
-                key={index}
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                  __html:
-                    typeof item.content === "string"
-                      ? item.content
-                      : item.content?.schemaData || "",
-                }}
-              />
+              <script key={index} type="application/ld+json">
+                {JSON.stringify(data)}
+              </script>
             );
           })}
-      </script>
-      <Header />
+      </Helmet>
+      <Header hideBreadcrumb />
+      <Breadcrumb customTitle={blog.content?.metaTitle || blog.content?.title} />
       <Container maxWidth="xl">
         <Grid
           container
@@ -335,10 +422,12 @@ const Blog1 = () => {
           {/* Image Section */}
           <Grid item xs={12} md={6} padding={{ xs: "1.5rem", lg: "3rem" }}>
             <img
-              src={`${IMAGE_BASE_URL}/${String(
-                blog.content?.mainImage || ""
-              ).replace(/^\/?(images\/)?/, "")}`}
-              alt={blog.content?.title}
+              src={
+                blog.content?.mainImage
+                  ? `${IMAGE_BASE_URL}/${String(blog.content.mainImage).replace(/^\/?(images\/)?/, "")}`
+                  : "/images/Logo.webp"
+              }
+              alt={blog.content?.title || "Adiance Blog"}
               style={{
                 width: "100%",
                 maxWidth: "1200px",

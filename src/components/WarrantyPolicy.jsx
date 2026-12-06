@@ -1,10 +1,12 @@
+"use client";
+
 import React from "react";
 import { Typography } from "@mui/material";
-import Header from "./Header";
+import Header from "./Header/Header";
 import NavHeader from "./NavHeader";
-import Footer from "./Footer";
+import Footer from "./Footer/Footer";
 import { Helmet } from "react-helmet";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/compat/react-router-dom";
 
 const WarrantyPolicy = () => {
   const location = useLocation(); // Get the current route
@@ -18,23 +20,39 @@ const WarrantyPolicy = () => {
           name="description"
           content="Explore Adiance’s warranty services for reliable support and protection of your surveillance systems. Ensure security and peace of mind with our coverage."
         />
+        <meta name="keywords" content="warranty policy, Adiance warranty coverage" />
+        <meta property="og:title" content="Warranty Policy - Adiance Technologies" />
+        <meta property="og:description" content="Explore Adiance’s warranty services for reliable support and protection of your surveillance systems. Ensure security and peace of mind with our coverage." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:site_name" content="Adiance Technologies" />
+        <meta property="og:image" content="https://www.adiance.com/images/Logo.webp" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@adiancetech" />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
       <Header />
-      <NavHeader text={"Warranty Service"} />
+      {/* Checklist heading-hierarchy audit (2026-09-10): this was hardcoded to
+          "Warranty Service" — the same H1 text as the separate /warranty-service
+          page — so /warranty-policy had no distinct H1 of its own. */}
+      <NavHeader text={"Warranty Policy"} />
       <div style={{ margin: "5% 10%" }}>
-        <Typography variant="h6" gutterBottom>
+        {/* Checklist heading-hierarchy audit (2026-09-10): was a bare <h6>
+            right after the page's <h1> — see NavHeader.jsx. Not a real content
+            heading, so now a <p>; real section titles below become <h2>. */}
+        <Typography variant="h6" component="p" gutterBottom>
           Last updated: January 25th, 2021
         </Typography>
         <ol>
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Warranty Policy
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   At ADIANCE TECHNOLOGIES PVT LTD. we understand how much you
@@ -54,11 +72,12 @@ const WarrantyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Replacement Guarantee
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   <div className="table-responsive">
@@ -112,11 +131,12 @@ const WarrantyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Replacement
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   If you have received an item in a ‘Damaged’ or ‘Defective’

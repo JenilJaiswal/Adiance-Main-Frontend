@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+"use client";
+
+import React, { useState, useEffect, useCallback, Suspense } from "react";
+import { Link } from "@/compat/react-router-dom";
 import {
   TextField,
   Select,
@@ -7,27 +9,56 @@ import {
   InputAdornment,
   Box,
   Pagination,
+  PaginationItem,
   Stack,
   Typography,
 } from "@mui/material";
-import Header from "./Header";
+import Header from "./Header/Header";
 import NavHeader from "./NavHeader";
-import Footer from "./Footer";
+import Breadcrumb from "./Breadcrumb";
+import Footer from "./Footer/Footer";
 import { Helmet } from "react-helmet";
 import { getBlogs } from "../AdianceAdmin/api/blogs";
+import { useSearchParams } from "next/navigation";
 
-const Blogs = () => {
+// Render-nothing leaf: isolates the only useSearchParams() calls in this
+// file so Blogs itself can stay outside a Suspense boundary and prerender.
+function BlogSearchParamSync({ onChange }) {
+  const searchParams = useSearchParams();
+  const q = searchParams.get("q") || "";
+  const hasQ = searchParams.has("q");
+  useEffect(() => {
+    onChange(q, hasQ);
+  }, [q, hasQ, onChange]);
+  return null;
+}
+
+const Blogs = ({ archive = null }) => {
   const [blogs, setBlogs] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  // SEO fix (SSR-bailout guard, 2026-10-03): Blogs now server-renders (its
+  // ClientPage.jsx switched from next/dynamic to a static import, so the
+  // client-only bailout that used to mask this is gone). useSearchParams()
+  // opts a component out of static rendering unless it sits inside its own
+  // Suspense boundary, so both reads this file made from it (the ?q= value,
+  // and whether ?q= is present at all, for the noindex decision below) are
+  // moved into the BlogSearchParamSync leaf defined below, rendered inside
+  // <Suspense> further down -- only that leaf suspends, the real blog list
+  // still prerenders. Starts empty/false; the leaf fills these in on mount,
+  // same timing as before (Helmet only ever applied this client-side anyway).
   const [searchQuery, setSearchQuery] = useState("");
+  const [isSearchPage, setIsSearchPage] = useState(false);
+  const handleSearchParamChange = useCallback((q, hasQ) => {
+    setSearchQuery((prev) => (prev === q ? prev : q));
+    setIsSearchPage(hasQ);
+  }, []);
   const [sortOrder, setSortOrder] = useState("latest");
 
-  const IMAGE_BASE_URL = (
-    "https://backend.adiance.com:443/images" || "http://localhost:5000/uploads"
-  ).replace(/\/$/, "");
+  const BACKEND_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+  const IMAGE_BASE_URL = `${BACKEND_BASE_URL}/images`;
   const PAGE_SIZE = 6;
 
   const fetchData = useCallback(async () => {
@@ -81,14 +112,45 @@ const Blogs = () => {
 
   return (
     <div>
+      <Suspense fallback={null}>
+        <BlogSearchParamSync onChange={handleSearchParamChange} />
+      </Suspense>
       <Helmet>
-        <title>Insights & Trends | Explore Our Security Blog</title>
+        <title>Insights & Trends | Explore Our Security Blog - Adiance</title>
         <meta
           name="description"
-          content="Stay updated with the latest security trends, AI innovations, and expert insights on surveillance, cybersecurity, and smart protection solutions."
+          content="Stay updated with the latest security trends, AI innovations, and expert insights on surveillance, cybersecurity, and smart protection solutions from Adiance Technologies."
         />
+        <meta property="og:title" content="Insights & Trends | Explore Our Security Blog - Adiance" />
+        <meta property="og:description" content="Stay updated with the latest security trends, AI innovations, and expert insights on surveillance, cybersecurity, and smart protection solutions." />
+        <meta property="og:type" content="website" />
+        <link rel="canonical" href="https://www.adiance.com/blog" />
+        <meta property="og:url" content="https://www.adiance.com/blog" />
+        <meta property="og:site_name" content="Adiance Technologies" />
+        <meta property="og:image" content="https://www.adiance.com/images/Logo.webp" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@adiancetech" />
+        <meta name="twitter:title" content="Insights & Trends | Explore Our Security Blog - Adiance" />
+        <meta name="twitter:description" content="Stay updated with the latest security trends, AI innovations, and expert insights on surveillance." />
+        {isSearchPage && <meta name="robots" content="noindex, follow" />}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "Adiance Blog",
+            "description": "Stay updated with the latest security trends, AI innovations, and expert insights on surveillance.",
+            "url": "https://www.adiance.com/blog",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Adiance Technologies",
+              "url": "https://www.adiance.com"
+            }
+          })}
+        </script>
+        {/* BreadcrumbList comes from <PageSchema> on /blog — not duplicated here. */}
       </Helmet>
-      <Header />
+      <Header hideBreadcrumb />
+      <Breadcrumb />
       <NavHeader text={"Blogs"} />
       {/* Filters */}
       <Stack
@@ -137,10 +199,12 @@ const Blogs = () => {
               style={{ textDecoration: "none", color: "inherit", display: "block" }}
             >
               <img
-                src={`${IMAGE_BASE_URL}/${String(
-                  blog.content?.mainImage || ""
-                ).replace(/^\/?(images\/)?/, "")}`}
-                alt={blog.content?.imageText || blog.content?.title}
+                src={
+                  blog.content?.mainImage
+                    ? `${IMAGE_BASE_URL}/${String(blog.content.mainImage).replace(/^\/?(images\/)?/, "")}`
+                    : "/images/Logo.webp"
+                }
+                alt={blog.content?.imageText || blog.content?.title || "Adiance Blog"}
                 className="item-image"
               />
               <div className="item-details">
@@ -173,7 +237,7 @@ const Blogs = () => {
         )}
       </div>
       {blogs.length > 0 && totalPages > 1 && (
-        <Box sx={{ mt: 3, display: "flex", justifyContent: "center" }}>
+        <Box sx={{ mt: 3, mb: 4, display: "flex", justifyContent: "center" }}>
           <Pagination
             count={totalPages}
             page={currentPage}
@@ -181,9 +245,11 @@ const Blogs = () => {
             onChange={(_e, p) => setCurrentPage(p)}
             showFirstButton
             showLastButton
+            renderItem={(item) => <PaginationItem {...item} component="button" />}
           />
         </Box>
       )}
+      {archive}
       <Footer />
       <style jsx>{`
         .innovation-container {

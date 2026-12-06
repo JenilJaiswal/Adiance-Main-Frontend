@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -6,7 +8,7 @@ import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import AllInclusiveOutlinedIcon from "@mui/icons-material/AllInclusiveOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import AutoModeOutlinedIcon from "@mui/icons-material/AutoModeOutlined";
-import { Link } from "react-router-dom";
+import { Link } from "@/compat/react-router-dom";
 import Typography from "@mui/material/Typography";
 
 const IconsRow = () => {
@@ -61,7 +63,7 @@ const IconsRow = () => {
         </div>
         {/* <div style={{ textAlign: "center" }}> */}
         {/* <Link
-          to="/sustainability"
+          to="/about"
           style={{ textDecoration: "none", color: "inherit" }}
         > */}
         {/* <SchoolOutlinedIcon sx={{ fontSize: iconSize }} className="icon" /> */}
@@ -71,7 +73,7 @@ const IconsRow = () => {
         {/* </div> */}
         <div style={{ textAlign: "center" }}>
           <Link
-            to="/sustainability"
+            to="/about"
             style={{ textDecoration: "none", color: "inherit" }}
           >
             <AllInclusiveOutlinedIcon
@@ -83,7 +85,7 @@ const IconsRow = () => {
         </div>
         <div style={{ textAlign: "center" }}>
           <Link
-            to="/future-and-growth"
+            to="/about"
             style={{ textDecoration: "none", color: "inherit" }}
           >
             <InsightsOutlinedIcon
@@ -95,7 +97,7 @@ const IconsRow = () => {
         </div>
         <div style={{ textAlign: "center" }}>
           <Link
-            to="/360-approach"
+            to="/about"
             style={{ textDecoration: "none", color: "inherit" }}
           >
             <AutoModeOutlinedIcon

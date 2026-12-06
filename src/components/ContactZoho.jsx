@@ -1,6 +1,10 @@
-import React, { useState } from "react";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
+"use client";
+
+import React, { useRef, useState } from "react";
+import { useNavigate } from "@/compat/react-router-dom";
+import { trackEvent } from "@/seo/trackEvent";
+import Honeypot, { isHoneypotFilled } from "./Honeypot";
+import BotCheck, { sendLead } from "./BotCheck";
 
 // MUI Components
 import {
@@ -62,25 +66,20 @@ const ContactZoho = () => {
     camerasFor: "",
     customerQuantity: "",
     updates: false,
-    leadType: "Adiance Website",
+    source: "Adiance Website-(Contact)",
     businessUnit: "Adiance Technologies Pvt Ltd",
   });
 
   const [isLoading, setIsLoading] = useState(false);
-
-  // API URLs remain the same
-  const EMS_API_URL =
-    "https://c-r-m-icr7b.ondigitalocean.app/backend/api/crmSales/createLead";
-
-  // const ADIANCE_EMAIL_URL = "http://localhost:5000/api/send-email-adiance";
-  const ADIANCE_EMAIL_URL = "https://backend.adiance.com:443/api/send-email-adiance"
+  const botRef = useRef(null);
 
   // handleChange logic remains identical
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     if (name === "phone") {
-      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
-      setFormData((prev) => ({ ...prev, [name]: digitsOnly }));
+      // Allow international formats: digits, leading +, spaces, dashes, parentheses
+      const cleaned = value.replace(/[^\d+\-() ]/g, "").slice(0, 18);
+      setFormData((prev) => ({ ...prev, [name]: cleaned }));
     } else {
       setFormData((prev) => ({
         ...prev,
@@ -93,21 +92,42 @@ const ContactZoho = () => {
     setSnackbar((prev) => ({ ...prev, open: false }));
   };
 
-  // handleSubmit logic is the same, just with Snackbar instead of Toast
-  const handleSubmit = async (e) => {
+  // Email validation function
+  const isValidEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
 
+  // Phone validation — accepts international numbers (with country code)
+  const validatePhone = (phone) => {
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length < 7 || digits.length > 15) {
+      return "Please enter a valid phone number (7-15 digits, country code welcome)";
+    }
+    if (/^(\d)\1+$/.test(digits)) {
+      return "Phone number cannot be all the same digit";
+    }
+    return null; // valid
+  };
+
+  // handleSubmit logic with enhanced validation
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // ADI-017: spam bot filled the hidden field. Show success, but send
+    // nothing and skip /thank-you (GA4 counts that page as a lead).
+    if (isHoneypotFilled(e)) {
+      setSnackbar({ open: true, message: "Thank you! We will contact you soon.", severity: "success" });
+      return;
+    }
+
+    // Check for required fields
     if (
       !formData.name ||
       !formData.email ||
       !formData.phone ||
       !formData.company ||
-      !formData.location ||
-      !formData.businessType ||
-      !formData.enquiryFor ||
-      !formData.customerType ||
-      !formData.camerasFor
+      !formData.location
     ) {
       setSnackbar({
         open: true,
@@ -117,19 +137,30 @@ const ContactZoho = () => {
       return;
     }
 
+    // ✅ Phone validation (NOW USED)
+    const phoneError = validatePhone(formData.phone);
+    if (phoneError) {
+      setSnackbar({
+        open: true,
+        message: phoneError,
+        severity: "error",
+      });
+      return;
+    }
+
+    // Validate email format
+    if (!isValidEmail(formData.email)) {
+      setSnackbar({
+        open: true,
+        message: "Please enter a valid email address",
+        severity: "error",
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      const emailPromise = fetch(ADIANCE_EMAIL_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-        // body: JSON.stringify({
-        //     ...formData,
-        //     formType: "Contact",
-        //   }),
-      });
-
       const crmPayload = {
         name: formData.name,
         mobile: formData.phone,
@@ -138,26 +169,37 @@ const ContactZoho = () => {
         location: formData.location,
         clientCategory: formData.customerType,
         industryType: formData.camerasFor,
-        leadType: "Adiance website",
+        source: "Adiance Website-(Contact)",
         customerType: formData.customerType,
         requirement: [],
         customerQuantity: formData.customerQuantity,
+        domain: "Adiance",
       };
-      const crmPromise = axios.post(EMS_API_URL, crmPayload);
-
-      const [emailRes, crmRes] = await Promise.all([emailPromise, crmPromise]);
+      // Both go through /api/lead, which checks the bot token first
+      const token = await botRef.current?.getToken();
+      const [emailRes, crmRes] = await sendLead(token, [
+        { to: "send-email-adiance", body: formData },
+        { to: "crm-lead", body: crmPayload },
+      ]);
 
       if (!emailRes.ok) throw new Error("Email API failed");
       if (!(crmRes.status === 200 || crmRes.status === 201))
         throw new Error("CRM API failed");
 
-      // setSnackbar({
-      //   open: true,
-      //   message: "Your enquiry has been submitted successfully.",
-      //   severity: "success",
-      // });
+      // Final SEO Audit Checklist row 70 — GA4's own in-product recommendation
+      // (seen live 2026-09-08) suggested tracking /contact submissions as a
+      // "generate_lead" key event. Pushed to the existing GTM dataLayer (see
+      // the gtm-loader script in app/layout.js) rather than calling gtag()
+      // directly, since GTM is already the single source of truth for tags.
+      // trackEvent creates the dataLayer if GTM hasn't loaded yet, so the
+      // event is no longer dropped for visitors whose GTM is still pending.
+      trackEvent("generate_lead", {
+        lead_source: "contact_form",
+        company: formData.company,
+        customer_type: formData.customerType,
+      });
 
-      setTimeout(() => navigate("/thank-you"), 1500); // Navigate after a short delay
+      setTimeout(() => navigate("/thank-you"), 1500);
     } catch (error) {
       console.error("Submission Error:", error);
       setSnackbar({
@@ -165,25 +207,32 @@ const ContactZoho = () => {
         message: error.message || "An unexpected error occurred.",
         severity: "error",
       });
-    } finally {
       setIsLoading(false);
+    } finally {
+      botRef.current?.reset();
     }
   };
+
+
 
   return (
     <Box sx={{ py: { xs: 4, md: 8 }, bgcolor: "grey.100" }}>
       <Container maxWidth="full">
         <Paper elevation={3} sx={{ borderRadius: "20px", p: { xs: 2, sm: 4 } }}>
+          {/* NavHeader (used once above this section) already renders the
+              page's <h1> ("Contact Us") — component is "h2" here so the
+              page has a single h1, same visual style via variant="h4". */}
           <Typography
             variant="h4"
-            component="h1"
+            component="h2"
             gutterBottom
             textAlign="center"
             fontWeight="bold"
           >
             Share us your Requirements
           </Typography>
-          <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3 }}>
+          <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3, position: "relative" }}>
+            <Honeypot />
             <Grid container spacing={2}>
               {/* Row 1 */}
               <Grid item xs={12} sm={6}>
@@ -216,7 +265,9 @@ const ContactZoho = () => {
                   type="tel"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="10-digit number"
+                  placeholder="+1 555 123 4567"
+                  helperText="Include your country code (e.g. +1, +44, +971)"
+                  error={formData.phone.length > 0 && validatePhone(formData.phone) !== null}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -228,6 +279,8 @@ const ContactZoho = () => {
                   type="email"
                   value={formData.email}
                   onChange={handleChange}
+                  helperText="Enter a valid email address"
+                  error={formData.email.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)}
                 />
               </Grid>
               {/* Row 3 */}
@@ -235,7 +288,7 @@ const ContactZoho = () => {
                 <TextField
                   fullWidth
                   required
-                  label="City"
+                  label="City & Country"
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
@@ -244,7 +297,6 @@ const ContactZoho = () => {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  required
                   label="Number of Cameras Needed"
                   name="customerQuantity"
                   type="number"
@@ -266,7 +318,6 @@ const ContactZoho = () => {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  required
                   select
                   label="Business Type"
                   name="businessType"
@@ -289,7 +340,6 @@ const ContactZoho = () => {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  required
                   select
                   label="Enquiry For"
                   name="enquiryFor"
@@ -313,7 +363,6 @@ const ContactZoho = () => {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  required
                   select
                   label="I am a:"
                   name="customerType"
@@ -332,7 +381,6 @@ const ContactZoho = () => {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  required
                   select
                   label="I want cameras for:"
                   name="camerasFor"
@@ -370,6 +418,7 @@ const ContactZoho = () => {
                 />
               </Grid>
             </Grid>
+            <BotCheck ref={botRef} action="contact" style={{ marginTop: 16 }} />
             <Button
               type="submit"
               variant="contained"
