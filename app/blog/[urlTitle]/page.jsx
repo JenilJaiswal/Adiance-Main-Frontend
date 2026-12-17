@@ -166,6 +166,14 @@ const SNIPPET_OVERRIDES = {
     description:
       "Compare 5 Hikvision alternatives for 2026 (Adiance, Axis, Hanwha Vision, Bosch and i-PRO) on NDAA compliance, chipsets, certifications and OEM options.",
   },
+  // 17 Dec 2026: CMS titles ended with an old year ("| 2025", "Guide 2025").
+  // Drop only the year; the post and its original date are unchanged.
+  "the-rising-electronics-manufacturing-industry-in-india": {
+    title: "Growth of Electronics Manufacturing Industry in India",
+  },
+  "how-to-start-cctv-brand-oem-partner": {
+    title: "How to Start Your Own CCTV Brand | OEM/ODM Guide",
+  },
   // ADI-035 note (27 Nov 2026): CMS title still said "| 2025". Drop the
   // out-of-date year; the rest of the title is unchanged.
   "ndaa-compliance-surveillance-cameras-explained": {
