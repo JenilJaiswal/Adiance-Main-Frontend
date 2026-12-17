@@ -277,6 +277,29 @@ const cspDirectives = [
   "upgrade-insecure-requests",
 ];
 
+// ADI-043 (15 Dec 2026): extra sources that the Zoho SalesIQ chat and GA4
+// need. They are added here, below the list, so this change merges cleanly
+// with other edits to the lines above. Sources already listed are skipped.
+const CSP_EXTRA_SOURCES = {
+  "script-src": ["https://*.zohocdn.com"],
+  "style-src": ["https://*.zohocdn.com", "https://*.zohostatic.com"],
+  "font-src": ["https://*.zohocdn.com", "https://*.zohostatic.com"],
+  "connect-src": [
+    "https://analytics.google.com",
+    "https://*.analytics.google.com",
+    "https://*.zohocdn.com",
+    "wss://*.zoho.com",
+    "wss://*.zohopublic.com",
+    "wss://*.zohopublic.in",
+  ],
+  "frame-src": ["https://*.zohopublic.com", "https://*.zohopublic.in"],
+};
+for (let i = 0; i < cspDirectives.length; i++) {
+  const [name, ...sources] = cspDirectives[i].split(" ");
+  const extra = (CSP_EXTRA_SOURCES[name] || []).filter((src) => !sources.includes(src));
+  if (extra.length) cspDirectives[i] = [name, ...sources, ...extra].join(" ");
+}
+
 const securityHeaders = [
   {
     key: "Strict-Transport-Security",
