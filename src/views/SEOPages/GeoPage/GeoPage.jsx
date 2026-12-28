@@ -34,7 +34,11 @@ const GeoPage = () => {
   }
 
   const features = template.features;
-  const stats = template.stats;
+  // MOQ: 1,000 units for international orders, 2,500 units within India.
+  const isIndia = slug === 'cctv-camera-manufacturer-india';
+  const stats = template.stats.map((st) =>
+    st.label === 'MOQ Units' ? { ...st, value: isIndia ? '2,500' : '1,000' } : st
+  );
   const benefits = template.benefits;
   const faqs = country.faqOverride || template.faq;
 
