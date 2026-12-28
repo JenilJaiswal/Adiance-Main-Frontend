@@ -292,7 +292,9 @@ const CSP_EXTRA_SOURCES = {
     "wss://*.zohopublic.com",
     "wss://*.zohopublic.in",
   ],
-  "frame-src": ["https://*.zohopublic.com", "https://*.zohopublic.in"],
+  "frame-src": ["https://*.zohopublic.com", "https://*.zohopublic.in", "https://www.facebook.com"],
+  // 24 Dec 2026: Meta Pixel fallback (blocked on /contact before this).
+  "form-action": ["https://www.facebook.com"],
 };
 for (let i = 0; i < cspDirectives.length; i++) {
   const [name, ...sources] = cspDirectives[i].split(" ");

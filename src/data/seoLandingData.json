@@ -92,7 +92,7 @@
       },
       {
         "question": "What is the minimum order quantity for OEM ANPR cameras?",
-        "answer": "Adiance offers flexible MOQ starting from pilot orders of 50-100 units for ANPR cameras, scaling to volume production. We understand that partners often need smaller initial batches for field testing and validation before committing to large deployments."
+        "answer": "Adiance's minimum order quantity (MOQ) for ANPR cameras is 1,000 units for international orders and 2,500 units for orders within India. Contact our team to plan field testing and your first production order."
       },
       {
         "question": "Can Adiance integrate ANPR with existing VMS or access control systems?",
@@ -961,7 +961,7 @@
       },
       {
         "question": "What is the minimum order for non-Chinese SoC cameras?",
-        "answer": "Pilot orders start from 100 units. Volume production from 500 units. We support phased ramp-up for brands transitioning from Chinese SoC suppliers."
+        "answer": "MOQ is 1,000 units for international orders and 2,500 units for orders within India. We support phased ramp-up for brands transitioning from Chinese SoC suppliers."
       },
       {
         "question": "Can Adiance match the price of Chinese SoC cameras?",
@@ -1132,7 +1132,7 @@
       },
       {
         "question": "Can I white-label Adiance non-Chinese cameras under my own brand?",
-        "answer": "Yes. Adiance offers complete OEM and ODM white-label manufacturing. You can launch your own brand of non-Chinese, NDAA-compliant surveillance cameras with custom logos, packaging, firmware, and a full cloud VMS ecosystem. MOQ starts from 100 units."
+        "answer": "Yes. Adiance offers complete OEM and ODM white-label manufacturing. You can launch your own brand of non-Chinese, NDAA-compliant surveillance cameras with custom logos, packaging, firmware, and a full cloud VMS ecosystem. MOQ is 1,000 units for international orders (2,500 units within India)."
       },
       {
         "question": "Which markets are best suited for non-Chinese CCTV cameras?",
@@ -1471,7 +1471,7 @@
       },
       {
         "question": "What is the minimum investment to launch a white-label camera brand?",
-        "answer": "Minimum brand launch package starts with 50-100 units. Contact us for complete brand launch pricing."
+        "answer": "Our MOQ is 1,000 units for international orders and 2,500 units for orders within India. Contact us for complete brand launch pricing."
       },
       {
         "question": "Can I add my own AI features to the white-label cameras?",
@@ -1868,7 +1868,7 @@
         {
           "icon": "📦",
           "title": "EU-Friendly Logistics",
-          "description": "DDP (Delivered Duty Paid) shipping to EU/UK. We handle customs documentation, CE declarations, and import compliance. Flexible MOQ from 100 units."
+          "description": "DDP (Delivered Duty Paid) shipping to EU/UK. We handle customs documentation, CE declarations, and import compliance. MOQ from 1,000 units."
         },
         {
           "icon": "☁️",
@@ -2010,7 +2010,7 @@
       },
       {
         "question": "What is the minimum order for Middle East OEM partners?",
-        "answer": "Pilot orders start from 100 units. Volume production from 500 units. We support phased ramp-up for new Middle East partners."
+        "answer": "MOQ is 1,000 units for international orders. We support phased ramp-up for new Middle East partners."
       }
     ],
     "marketContext": {
@@ -2052,7 +2052,7 @@
         {
           "icon": "📦",
           "title": "DDP Shipping to GCC",
-          "description": "Delivered Duty Paid to all GCC countries. We handle customs documentation, import compliance, and logistics. Flexible MOQ from 100 units."
+          "description": "Delivered Duty Paid to all GCC countries. We handle customs documentation, import compliance, and logistics. MOQ from 1,000 units."
         }
       ]
     },
@@ -2165,7 +2165,7 @@
     "faq": [
       {
         "question": "What is the minimum order for private label cameras?",
-        "answer": "Hardware private labeling (firmware + label) starts from 100 units. Custom packaging requires minimum 500 units. Full custom firmware development requires minimum 1000 units."
+        "answer": "Our MOQ is 1,000 units for international orders and 2,500 units for orders within India. Custom packaging and full custom firmware projects may have different requirements; contact our team for a quote."
       },
       {
         "question": "How long does it take to launch a private label camera line?",
@@ -2352,7 +2352,7 @@
       },
       {
         "question": "What is the minimum order for custom camera development?",
-        "answer": "JDM projects typically require a minimum commitment of 2000 units per year. Development costs are amortized over the first production run. ODM customization starts from 500 units."
+        "answer": "JDM projects typically require a minimum commitment of 2000 units per year. Development costs are amortized over the first production run. Standard MOQ is 1,000 units for international orders and 2,500 units within India."
       },
       {
         "question": "How long does custom camera development take?",
@@ -2516,8 +2516,8 @@
         "label": "Non-Chinese SoC"
       },
       {
-        "value": "MOQ 100",
-        "label": "Units Minimum"
+        "value": "1,000",
+        "label": "Units MOQ (International)"
       }
     ],
     "faq": [
@@ -2531,7 +2531,7 @@
       },
       {
         "question": "What is the minimum order for white label cameras?",
-        "answer": "Adiance offers flexible MOQ starting from 100 units for standard white label models. Custom ODM projects with unique hardware designs may have different requirements. Contact our sales team for a tailored quote."
+        "answer": "Adiance's MOQ for standard white label models is 1,000 units for international orders and 2,500 units for orders within India. Custom ODM projects with unique hardware designs may have different requirements. Contact our sales team for a tailored quote."
       },
       {
         "question": "Can I white label the VMS software and mobile app too?",
@@ -3056,7 +3056,7 @@
       },
       {
         "question": "What is the minimum order quantity for European OEM partners?",
-        "answer": "MOQ starts at 50 units for pilot orders. Lead time is 2-3 weeks for samples and 30-45 days for production orders."
+        "answer": "MOQ is 1,000 units for international orders. Lead time is 2-3 weeks for samples and 30-45 days for production orders."
       },
       {
         "question": "Which European countries does Adiance serve?",
@@ -3760,7 +3760,7 @@
         "Your brand on every touchpoint — camera housing, firmware splash screen, VMS interface, mobile app, packaging, and documentation. Your customers see only your brand, never ours.",
         "Our products carry STQC, BIS, CE, FCC, and ONVIF certifications. We meet the quality and compliance standards required by government tenders, enterprise deployments, and international procurement.",
         "Our S-Series cameras feature on-device AI analytics — face detection, ANPR, intrusion detection, people counting — processed at the edge with no cloud dependency. Sell smarter cameras under your brand.",
-        "We support partners at every scale — from 100-unit pilot orders to 10,000+ unit deployments. Our Ahmedabad facility maintains ready inventory for fast turnaround on standard configurations."
+        "We support partners at every scale — from 1,000-unit orders (2,500 in India) to 10,000+ unit deployments. Our Ahmedabad facility maintains ready inventory for fast turnaround on standard configurations."
       ]
     },
     "productShowcase": {
@@ -3982,7 +3982,7 @@
       },
       {
         "question": "What is the minimum order quantity (MOQ) for OEM cameras?",
-        "answer": "Adiance offers flexible MOQ options to support businesses of all sizes, starting from as low as 50 units. This allows security integrators and new brands to launch their own CCTV product lines without significant upfront investment, facilitating rapid market entry and expansion."
+        "answer": "Adiance's MOQ for international orders, including the USA, is 1,000 units. This lets security integrators and new brands launch their own CCTV product line with a clear, planned first order."
       },
       {
         "question": "Does Adiance provide a VMS solution?",
@@ -4038,8 +4038,8 @@
         },
         {
           "feature": "White-Label & Customization",
-          "col1": "Full OEM/ODM support, custom branding, API integration, low MOQ (starting 50 units), 30-day launch timeline. Unmatched flexibility for brand building.",
-          "col2": "Limited customization, high MOQs, less flexible, longer development cycles. Often a one-size-fits-all approach."
+          "col1": "Full OEM/ODM support, custom branding, API integration, MOQ from 1,000 units, 30-day launch timeline. Unmatched flexibility for brand building.",
+          "col2": "Limited customization, less flexible, longer development cycles. Often a one-size-fits-all approach."
         },
         {
           "feature": "Global Reach",
@@ -4480,7 +4480,7 @@
     ],
     "seo": {
       "title": "Start Your Own CCTV Brand | White Label Camera OEM | Adiance",
-      "description": "Launch your own CCTV camera brand in 30 days. Adiance provides white-label OEM cameras, branded VMS, mobile app, and full ecosystem. Low MOQ from 50 units. Made in India.",
+      "description": "Launch your own CCTV camera brand in 30 days. Adiance provides white-label OEM cameras, branded VMS and mobile app. MOQ from 1,000 units. Made in India.",
       "keywords": ""
     },
     "hero": {
@@ -4506,7 +4506,7 @@
       {
         "icon": "3️⃣",
         "title": "Set Your MOQ",
-        "description": "Start with as few as 50 units. We scale with you as your brand grows."
+        "description": "Start from 1,000 units (2,500 in India). We scale with you as your brand grows."
       },
       {
         "icon": "4️⃣",
@@ -4545,7 +4545,7 @@
       },
       {
         "question": "What is the minimum order quantity to start a CCTV brand?",
-        "answer": "Adiance offers MOQ starting from 50 units for pilot orders. This allows you to test the market before committing to large volumes. We scale with you as your brand grows."
+        "answer": "Adiance's MOQ is 1,000 units for international orders and 2,500 units for orders within India. We scale with you as your brand grows."
       },
       {
         "question": "What does Adiance provide for white-label partners?",
@@ -4913,7 +4913,7 @@
       },
       {
         "question": "Can I white-label Adiance cameras under my own brand?",
-        "answer": "Yes. Adiance offers complete OEM and ODM white-label manufacturing. You can launch your own brand of NDAA-compliant surveillance cameras with custom logos, packaging, firmware, mobile app branding, and cloud VMS. Minimum order quantities start from 100 units."
+        "answer": "Yes. Adiance offers complete OEM and ODM white-label manufacturing. You can launch your own brand of NDAA-compliant surveillance cameras with custom logos, packaging, firmware, mobile app branding, and cloud VMS. Minimum order quantity is 1,000 units for international orders (2,500 units within India)."
       },
       {
         "question": "What camera types does Adiance offer as alternatives?",
@@ -5022,7 +5022,7 @@
         {
           "feature": "MOQ for OEM",
           "col1": "500-1000+ units",
-          "col2": "From 100 units"
+          "col2": "From 1,000 units (2,500 in India)"
         }
       ]
     },
@@ -5234,7 +5234,7 @@
       },
       {
         "question": "Can I launch my own brand of Hikvision-alternative cameras?",
-        "answer": "Yes. Adiance offers complete white-label OEM/ODM manufacturing. Launch a branded NDAA-compliant CCTV line with custom firmware, mobile app, packaging, and cloud VMS — starting from 100 units per SKU."
+        "answer": "Yes. Adiance offers complete white-label OEM/ODM manufacturing. Launch a branded NDAA-compliant CCTV line with custom firmware, mobile app, packaging, and cloud VMS — with an MOQ of 1,000 units for international orders."
       }
     ],
     "whyCards": {
@@ -5329,7 +5329,7 @@
         {
           "feature": "MOQ for OEM",
           "col1": "500 – 1,000+ units",
-          "col2": "From 100 units"
+          "col2": "From 1,000 units (2,500 in India)"
         }
       ]
     },
@@ -5482,7 +5482,7 @@
       {
         "icon": "🏷",
         "title": "Full White-Label OEM",
-        "description": "Your logo, your firmware, your mobile app, your packaging — from 100 units per SKU."
+        "description": "Your logo, your firmware, your mobile app, your packaging — MOQ from 1,000 units."
       },
       {
         "icon": "🇮🇳",
@@ -5531,7 +5531,7 @@
       },
       {
         "question": "Can I launch my own brand of Dahua-alternative cameras?",
-        "answer": "Yes. Adiance offers complete white-label OEM/ODM manufacturing. Launch a branded NDAA-compliant CCTV line with custom firmware, mobile app, packaging, and cloud VMS — starting from 100 units per SKU."
+        "answer": "Yes. Adiance offers complete white-label OEM/ODM manufacturing. Launch a branded NDAA-compliant CCTV line with custom firmware, mobile app, packaging, and cloud VMS — with an MOQ of 1,000 units for international orders."
       }
     ],
     "whyCards": {
@@ -5626,7 +5626,7 @@
         {
           "feature": "MOQ for OEM",
           "col1": "500 – 1,000+ units",
-          "col2": "From 100 units"
+          "col2": "From 1,000 units (2,500 in India)"
         }
       ]
     },
@@ -6796,8 +6796,8 @@
         "label": "Years Manufacturing"
       },
       {
-        "value": "500",
-        "label": "MOQ Starting Units"
+        "value": "1,000",
+        "label": "MOQ Units (International)"
       }
       ],
     "intro": {
@@ -6847,7 +6847,7 @@
       },
       {
         "question": "What is the minimum order quantity for smart home OEM cameras?",
-        "answer": "Adiance offers flexible MOQs starting from 500 units for initial orders, making it accessible for startups and emerging brands. Volume pricing improves significantly at 2,000+ and 5,000+ unit tiers. We also support Amazon FBA preparation including labeling, packaging, and direct warehouse shipping."
+        "answer": "Adiance's MOQ is 1,000 units for international orders and 2,500 units for orders within India. Volume pricing improves significantly at 2,000+ and 5,000+ unit tiers. We also support Amazon FBA preparation including labeling, packaging, and direct warehouse shipping."
       },
       {
         "question": "Are Adiance smart home cameras non-Chinese manufactured?",
@@ -7014,7 +7014,7 @@
         {
           "feature": "MOQ",
           "col1": "1,000-5,000 units typically",
-          "col2": "Starting from 500 units"
+          "col2": "From 1,000 units (2,500 in India)"
         },
         {
           "feature": "Firmware Updates",
@@ -7139,8 +7139,8 @@
         "label": "Years Manufacturing"
       },
       {
-        "value": "500",
-        "label": "MOQ Starting Units"
+        "value": "1,000",
+        "label": "MOQ Units (International)"
       }
       ],
     "intro": {
@@ -7190,7 +7190,7 @@
       },
       {
         "question": "What is the minimum order quantity for smart home OEM cameras?",
-        "answer": "Adiance offers flexible MOQs starting from 500 units for initial orders, making it accessible for startups and emerging brands. Volume pricing improves significantly at 2,000+ and 5,000+ unit tiers. We also support Amazon FBA preparation including labeling, packaging, and direct warehouse shipping."
+        "answer": "Adiance's MOQ is 1,000 units for international orders and 2,500 units for orders within India. Volume pricing improves significantly at 2,000+ and 5,000+ unit tiers. We also support Amazon FBA preparation including labeling, packaging, and direct warehouse shipping."
       },
       {
         "question": "Are Adiance baby monitors non-Chinese manufactured?",
@@ -7286,7 +7286,7 @@
         {
           "feature": "MOQ",
           "col1": "1,000-5,000 units typically",
-          "col2": "Starting from 500 units"
+          "col2": "From 1,000 units (2,500 in India)"
         },
         {
           "feature": "Firmware Updates",
@@ -7401,8 +7401,8 @@
         "label": "Years Manufacturing"
       },
       {
-        "value": "500",
-        "label": "MOQ Starting Units"
+        "value": "1,000",
+        "label": "MOQ Units (International)"
       }
       ],
     "intro": {
@@ -7452,7 +7452,7 @@
       },
       {
         "question": "What is the minimum order quantity for smart home OEM cameras?",
-        "answer": "Adiance offers flexible MOQs starting from 500 units for initial orders, making it accessible for startups and emerging brands. Volume pricing improves significantly at 2,000+ and 5,000+ unit tiers. We also support Amazon FBA preparation including labeling, packaging, and direct warehouse shipping."
+        "answer": "Adiance's MOQ is 1,000 units for international orders and 2,500 units for orders within India. Volume pricing improves significantly at 2,000+ and 5,000+ unit tiers. We also support Amazon FBA preparation including labeling, packaging, and direct warehouse shipping."
       },
       {
         "question": "Are Adiance pet cameras non-Chinese manufactured?",
@@ -7619,7 +7619,7 @@
         {
           "feature": "MOQ",
           "col1": "1,000-5,000 units typically",
-          "col2": "Starting from 500 units"
+          "col2": "From 1,000 units (2,500 in India)"
         },
         {
           "feature": "Firmware Updates",
