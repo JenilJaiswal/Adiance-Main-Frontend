@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Header from '../../components/Header/Header'
-import WhatWeDo from './WhatWeDo/WhatWeDo'
+import WhatWeDo from './WhatWeDo/WhatWeDoSection'
 import Home_mid from './Home_Mid/Home_mid'
 import Footer from '../../components/Footer/Footer'
 import Home_Slider from './Home_Slider/Home_Slider';

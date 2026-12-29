@@ -3,7 +3,7 @@
 import React from "react";
 import Header from "../N_Component/Header/Header";
 import Home_Slider from "../views/Home/Home_Slider/Home_Slider";
-import What_We_Do from "../views/Home/WhatWeDo/WhatWeDo";
+import What_We_Do from "../views/Home/WhatWeDo/WhatWeDoSection";
 // import ImageSlider from "./ImageSlider";
 import ProductSlider from "./ProductSlider";
 import MidSection from "./MidSection";
