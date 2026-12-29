@@ -6,19 +6,29 @@ import "./EventMainDash.css";
 import { trackEvent } from "@/seo/trackEvent";
 import BotCheck, { sendLead } from "@/components/BotCheck";
 
-// IFSEC India 2026 popup. Loaded by EventPopupLoader.jsx (mounted in
-// app/layout.js) once the page has finished loading.
-const EVENT_IMAGE_SRC = "/images/ifsec-india-2026-popup-1080.webp";
-const EVENT_IMAGE_SRCSET = [640, 828, 1080]
-  .map((w) => `/images/ifsec-india-2026-popup-${w}.webp ${w}w`)
-  .join(", ");
+// Event slot-booking popup, currently SSSA Business Expo 2027. Loaded by
+// EventPopupLoader.jsx (mounted in app/layout.js) once the page has finished
+// loading; EventPopupLoader also decides until when it shows.
+//
+// For the next event, change the EVENT_* constants below and SHOW_UNTIL in
+// EventPopupLoader.jsx.
+const EVENT_NAME = "SSSA Business Expo 2027";
+const EVENT_BOOTH = "Booth B1";
+const EVENT_VENUE = "Orbit Ground, Rajkot";
+// The poster came as a 640px image, so there is a single size
+const EVENT_IMAGE_SRC = "/images/sssa-business-expo-2027-popup-640.webp";
+const EVENT_IMAGE_WIDTH = 640;
+const EVENT_IMAGE_SRCSET = `${EVENT_IMAGE_SRC} ${EVENT_IMAGE_WIDTH}w`;
 // Rendered image width at each breakpoint in EventMainDash.css, so the
 // browser downloads only the size it needs
 const EVENT_IMAGE_SIZES =
   "(min-width: 720px) 600px, (orientation: landscape) and (min-width: 560px) 50vw, calc(100vw - 32px)";
 const EVENT_ALT =
-  "Adiance at IFSEC India 2026 — Booth E-10, Bharat Mandapam, New Delhi, 3–5 December 2026";
-const EVENT_DATES = ["3 Dec", "4 Dec", "5 Dec"];
+  "Book your slot with Team Adiance at SSSA Business Expo 2027 — Booth B1, Orbit Ground, Rajkot, 8 & 9 January 2027";
+const EVENT_DATES = ["8 Jan", "9 Jan"];
+// Event id sent with the GA4 events, so these bookings can be told apart
+// from earlier events' bookings
+const EVENT_ID = "sssa_business_expo_2027";
 const CUSTOMER_TYPES = [
   "Government",
   "Stockist",
@@ -137,19 +147,34 @@ const EventMainDash = () => {
         phone: formData.phone, // Sending as phone as per state
         customerType: formData.customerType, // same key as the contact form
         slots: `${formData.date} - ${formData.timeSlot}`,
-        formType: "IFSEC Event",
+        formType: `${EVENT_NAME} Slot Booking`,
+        source: `Adiance Website-(${EVENT_NAME} Popup)`,
+        event: `${EVENT_NAME} — ${EVENT_BOOTH}, ${EVENT_VENUE}`,
+        // In case the backend email template doesn't print every field
+        // above, the event and slot are also in the message text
+        message: [
+          `Event: ${EVENT_NAME} (${EVENT_BOOTH}, ${EVENT_VENUE})`,
+          `Slot: ${formData.date} 2027, ${formData.timeSlot}`,
+          `Who: ${formData.customerType}`,
+        ].join("\n"),
       };
 
       const token = await botRef.current?.getToken();
       const [res] = await sendLead(token, [{ to: "send-email-adiance", body: payload }]);
       if (!res.ok) throw new Error(`Email API returned ${res.status}`);
-      // ADI-002: IFSEC slot bookings were not tracked in GA4.
+      // ADI-002: event slot bookings are tracked in GA4. The event name
+      // "ifsec_booking_submit_success" is kept because the GTM trigger
+      // listens for it; event_id says which event the booking was for.
       trackEvent("ifsec_booking_submit_success", {
-        form_name: "ifsec_popup_booking",
+        form_name: "event_popup_booking",
+        event_id: EVENT_ID,
         customer_type: formData.customerType,
         booking_date: formData.date,
       });
-      trackEvent("generate_lead", { lead_source: "ifsec_popup_booking" });
+      trackEvent("generate_lead", {
+        lead_source: "event_popup_booking",
+        event_id: EVENT_ID,
+      });
       setIsSubmitted(true);
     } catch (error) {
       console.error("Error submitting form:", error);
@@ -170,7 +195,7 @@ const EventMainDash = () => {
         className="event-popup-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="Book your slot with Adiance at IFSEC India 2026"
+        aria-label={`Book your slot with Adiance at ${EVENT_NAME}`}
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -192,8 +217,8 @@ const EventMainDash = () => {
               srcSet={EVENT_IMAGE_SRCSET}
               sizes={EVENT_IMAGE_SIZES}
               alt={EVENT_ALT}
-              width={1080}
-              height={1080}
+              width={EVENT_IMAGE_WIDTH}
+              height={EVENT_IMAGE_WIDTH}
               decoding="async"
             />
           </div>
@@ -207,7 +232,7 @@ const EventMainDash = () => {
                 <>
                   <h2 className="event-popup-title">Book Your Slot</h2>
                   <p className="event-popup-subtitle">
-                    IFSEC India 2026 &middot; Booth E-10
+                    {EVENT_NAME} &middot; {EVENT_BOOTH}
                   </p>
 
                   {/* Labels are visually hidden where space is tight (the
@@ -310,7 +335,7 @@ const EventMainDash = () => {
                       </select>
                     </label>
 
-                    <BotCheck ref={botRef} action="ifsec_popup" style={{ gridColumn: "1 / -1" }} />
+                    <BotCheck ref={botRef} action="event_popup" style={{ gridColumn: "1 / -1" }} />
 
                     <button
                       type="submit"

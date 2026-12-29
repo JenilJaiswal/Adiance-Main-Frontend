@@ -10,8 +10,9 @@ import dynamic from "next/dynamic";
 // load / refresh but not when the visitor moves between pages.
 const EventMainDash = dynamic(() => import("./EventMainDash"), { ssr: false });
 
-// Stop loading the popup once the event is over (end of 5 Dec 2026, IST).
-const SHOW_UNTIL = new Date("2026-12-06T00:00:00+05:30").getTime();
+// Stop loading the popup once the event is over: SSSA Business Expo 2027
+// runs 8-9 Jan 2027, so it shows until the end of 9 Jan 2027 (IST).
+const SHOW_UNTIL = new Date("2027-01-10T00:00:00+05:30").getTime();
 // Don't hold the popup back longer than this if the load event is slow
 const MAX_WAIT_MS = 3000;
 

@@ -207,7 +207,7 @@ export default function RootLayout({ children }) {
       <body>
         <Providers>{children}</Providers>
         <CookieConsent />
-        {/* IFSEC India 2026 popup — opens on full page load/refresh only */}
+        {/* Event slot-booking popup (SSSA Business Expo 2027) — opens on full page load/refresh only */}
         <EventPopupLoader />
         {/*
           Google Consent Mode v2 (ADI-001, 2026-11-14, approved by Krish).
