@@ -1,10 +1,12 @@
+"use client";
+
 import React from "react";
 import { Typography } from "@mui/material";
-import Header from "./Header";
+import Header from "./Header/Header";
 import NavHeader from "./NavHeader";
-import Footer from "./Footer";
+import Footer from "./Footer/Footer";
 import { Helmet } from "react-helmet";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/compat/react-router-dom";
 
 const WarrantyService = () => {
   const location = useLocation(); // Get the current route
@@ -18,12 +20,24 @@ const WarrantyService = () => {
           name="description"
           content="Adiance Technologies Terms & Conditions for products and services—know your rights, warranties, and legal obligations before making a purchase."
         />
+        <meta name="keywords" content="warranty service, Adiance warranty, CCTV warranty" />
+        <meta property="og:title" content="Store Terms & Conditions - Purchase Agreement" />
+        <meta property="og:description" content="Adiance Technologies Terms & Conditions for products and services—know your rights, warranties, and legal obligations before making a purchase." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:site_name" content="Adiance Technologies" />
+        <meta property="og:image" content="https://www.adiance.com/images/Logo.webp" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@adiancetech" />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
       <Header />
       <NavHeader text={"Warranty Service"} />
       <div style={{ margin: "5% 10%" }}>
-        <Typography variant="h6" gutterBottom>
+        {/* Checklist heading-hierarchy audit (2026-09-10): was a bare <h6>
+            right after the page's <h1> — see NavHeader.jsx. Not a real content
+            heading, so now a <p>; real section titles below become <h2>. */}
+        <Typography variant="h6" component="p" gutterBottom>
           Last updated: January 25th, 2021
         </Typography>
         <Typography variant="body1" paragraph>
@@ -90,11 +104,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Compatibility
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   You acknowledge that you have verified the compatibility of
@@ -113,11 +128,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Reservations and Pre-Orders
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Products available for reservation and pre-order are not
@@ -164,11 +180,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Payment
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   By providing a credit card or other payment method accepted by
@@ -192,11 +209,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Subscription Services
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   We offer different subscription plans for our Subscription
@@ -268,11 +286,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Availability and Pricing
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   All Products offered on the Store are subject to availability,
@@ -296,11 +315,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Sales Tax
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Depending on the order, adiance calculates and charges sales
@@ -314,11 +334,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Resale and Title Transfer
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Purchases made on the Store are intended for end users only,
@@ -336,11 +357,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Shipping and Delivery
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Prices for the Products do not include shipping costs. Our
@@ -367,11 +389,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Installation
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   There may be laws in the jurisdiction that you install a
@@ -393,11 +416,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Returns
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   See our return policy at https://adiance.com/return-policy/If,
@@ -432,11 +456,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Disputes and Arbitration
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Contact Adiance First:
@@ -558,11 +583,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Warranties and Disclaimers
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   As far as permitted by applicable law, the Store, and all
@@ -607,11 +633,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Limitation of Liability
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Nothing in these Terms & Conditions and in particular within
@@ -643,11 +670,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Data Protection
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   By placing an order for Products and/or Subscription Services,
@@ -669,11 +697,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Electronic Communications
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   You are communicating with adiance electronically when you use
@@ -693,11 +722,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Notifications
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   adiance may provide notifications to you as required by law or
@@ -717,11 +747,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Force Majeure
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   We will not be liable or responsible for any failure to
@@ -743,11 +774,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Severability
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   If any part of these Terms & Conditions becomes illegal,
@@ -764,11 +796,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Survivability
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   The obligations in Sections 1 of the act will survive any
@@ -781,11 +814,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Waiver
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Failure or delay by us to enforce any these Terms & Conditions
@@ -800,11 +834,12 @@ const WarrantyService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Governing Law and Jurisdiction
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   These Terms & Conditions are governed by the laws of Country

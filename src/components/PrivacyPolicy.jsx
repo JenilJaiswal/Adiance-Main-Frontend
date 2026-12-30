@@ -1,10 +1,12 @@
+"use client";
+
 import React from "react";
 import { Typography } from "@mui/material";
-import Header from "./Header";
+import Header from "./Header/Header";
 import NavHeader from "./NavHeader";
-import Footer from "./Footer";
+import Footer from "./Footer/Footer";
 import { Helmet } from "react-helmet";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/compat/react-router-dom";
 
 const PrivacyPolicy = () => {
   const location = useLocation(); // Get the current route
@@ -18,12 +20,28 @@ const PrivacyPolicy = () => {
           name="description"
           content="Explore cookies, tracking options, and third-party services in Adiance Technologies' Privacy & Cookie Policy. Manage preferences and safeguard your data."
         />
+        <meta name="keywords" content="privacy policy, cookie policy, Adiance data protection" />
+        <meta property="og:title" content="Privacy & Cookie Policy - Adiance Technologies" />
+        <meta property="og:description" content="Explore cookies, tracking options, and third-party services in Adiance Technologies' Privacy & Cookie Policy. Manage preferences and safeguard your data." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:site_name" content="Adiance Technologies" />
+        <meta property="og:image" content="https://www.adiance.com/images/Logo.webp" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@adiancetech" />
+        <meta name="twitter:title" content="Privacy & Cookie Policy - Adiance Technologies" />
+        <meta name="twitter:description" content="Explore cookies, tracking options, and third-party services in Adiance Technologies' Privacy & Cookie Policy." />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
       <Header />
       <NavHeader text={"Privacy & Cookie Policy"} />
       <div style={{ margin: "5% 10%" }}>
-        <Typography variant="h6" gutterBottom>
+        {/* Checklist heading-hierarchy audit (2026-09-10): was variant="h6" with
+            no `component` override, so MUI rendered a real <h6> here — right
+            after the page's now-real <h1> (NavHeader), skipping h2-h5. This
+            line isn't a content heading anyway, so it's now a <p>, not a
+            heading at all; the real section titles below become <h2>. */}
+        <Typography variant="h6" component="p" gutterBottom>
           Last updated: January 25th, 2021
         </Typography>
         <Typography variant="body1" paragraph>
@@ -52,11 +70,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               THE INFORMATION WE COLLECT
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   We may obtain information about you from various sources,
@@ -152,11 +171,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               HOW WE USE THE INFORMATION WE COLLECT
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   We may use the information we obtain about you to:
@@ -247,11 +267,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               THE INFORMATION WE SHARE
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   When you create an account on the Sites, Adiance will collect
@@ -331,11 +352,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               HOW WE PROTECT PERSONAL INFORMATION
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Adiance maintains administrative, technical and physical
@@ -378,11 +400,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               HOW TO UPDATE YOUR PERSONAL INFORMATION
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   You may access, update and amend Personal Information included
@@ -406,11 +429,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               ABOUT COOKIES, TRACKING CHOICES, AND THIRD PARTY SERVICE PROVIDERS
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   A “cookie” is a text file that websites send to a visitor’s
@@ -487,11 +511,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               INTERNATIONAL TRANSFER OF YOUR PERSONAL INFOMRATION
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   The Sites are hosted in the United States and any personal
@@ -509,11 +534,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               LINKS TO OTHER SITES
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Content on our Sites may contain links to other sites that are
@@ -531,11 +557,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               DISPUTES
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   If you believe that we have not adhered to the Privacy Policy,
@@ -551,11 +578,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               CHILDREN’S PRIVACY
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Children under the age of 13 (or other age as required by
@@ -643,11 +671,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               YOUR PRIVACY RIGHTS
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Depending on your location, you may have the right to exercise
@@ -676,11 +705,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               GENERAL DATA PROTECTION REGULATION (GDPR)
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Adiance will comply with all applicable data protection and
@@ -697,11 +727,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               PRIVACY POLICY UPDATES
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   If we decide to make material changes to our Privacy Policy,
@@ -727,11 +758,12 @@ const PrivacyPolicy = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               HOW TO CONTACT US
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   If you have any questions or comments about this Privacy

@@ -8,6 +8,15 @@ const axios = require("axios");
 const HOSTNAME = "https://www.adiance.com/";
 const API_URL = process.env.API_URL || "https://backend.adiance.com:443";
 
+// Blog slugs the CMS still publishes but that next.config.js 301-redirects
+// elsewhere. Listing a redirecting URL in the sitemap wastes crawl budget and
+// hides the real destination. Keep in sync with `legacyRedirects`.
+const REDIRECTED_BLOG_URLS = new Set([
+  "/blog/complete-guide-ndaa-compliant-surveillance-cameras", // -> /blog/the-complete-guide-to-ndaa-compliant-surveillance-cameras
+  "/blog/661921c42125c9f9e2d81608", // -> /blog
+  "/blog/679cbf82eec2800b46544898", // -> /blog
+]);
+
 // Fallback blog URLs (can be updated manually if API is not available)
 const FALLBACK_BLOG_URLS = [
   // Add your blog URLs here as fallback
@@ -29,7 +38,6 @@ function getLastModTime(url) {
       '/thermal-camera': 'src/components/ThermalCamera.jsx',
       '/anpr-camera': 'src/components/ANPRCamera.jsx',
       '/4kcamera': 'src/components/_4KCamera.jsx',
-      '/edgeaicamera': 'src/components/EdgeAICamera.jsx',
       '/4gcamera': 'src/components/_4GCamera.jsx',
       '/adiance-thermal-camera-f': 'src/components/ProductShow.jsx',
       '/adiance-thermal-camera-n': 'src/components/ProductShow.jsx',
@@ -42,7 +50,7 @@ function getLastModTime(url) {
       '/cloudxvr': 'src/components/ProductShow.jsx',
       '/5g-edge-ai-camera-s-series-surveillance': 'src/components/SSeries.jsx',
       '/public-safety': 'src/components/PublicSafety.jsx',
-      '/trafic-management': 'src/components/Trafic.jsx',
+      '/traffic-management': 'src/components/Trafic.jsx',
       '/crowd-control': 'src/components/CrowdControl.jsx',
       '/smart-cities': 'src/components/SmartCities.jsx',
       '/remote-security': 'src/components/Remote.jsx',
@@ -71,11 +79,13 @@ function getLastModTime(url) {
       '/terms-of-service': 'src/components/TermsOfService.jsx',
       '/privacy-policy': 'src/components/PrivacyPolicy.jsx',
       '/blog': 'src/components/Blogs.jsx',
-      '/thank-you': 'src/components/ThankYouPage.jsx',
-      '/thanks': 'src/components/ThankYouPage.jsx',
+      // '/thank-you': 'src/components/ThankYouPage.jsx',
+      // '/thanks': 'src/components/ThankYouPage.jsx',
       '/wifi-ptz-camera': 'src/components/WifiCameraPdf.jsx',
       '/robotics': 'src/components/Robotics.jsx',
-      '/autoplay': 'src/components/AutoplayCarousel.jsx',
+      // '/autoplay': 'src/components/AutoplayCarousel.jsx',
+      '/event': 'src/components/Event.jsx',
+      '/event/ifsec-india-2025': 'src/components/IfsecIndia2025.jsx',
     };
 
     const filePath = urlToFileMap[url];
@@ -86,7 +96,7 @@ function getLastModTime(url) {
         'src/components/routes.jsx',
         'package.json'
       ];
-      
+
       for (const fallbackFile of fallbackFiles) {
         try {
           const stats = statSync(path.join(__dirname, '..', fallbackFile));
@@ -112,12 +122,23 @@ function getLastModTime(url) {
 const staticPages = [
   // Homepage - highest priority
   { url: "/", changefreq: "daily", priority: 1.0 },
+  // ===== SSR LANDING PAGES (added 2026-04-18 by Dev Agent Session 2) =====
+  // These pages are ranking on Google page 1 and MUST be in the sitemap.
+  { url: "/ndaa-compliant-cctv-camera-manufacturer", changefreq: "weekly", priority: 0.95 },
+  { url: "/white-label-cctv-camera-manufacturer", changefreq: "weekly", priority: 0.95 },
+  { url: "/non-chinese-cctv-camera-manufacturer", changefreq: "weekly", priority: 0.95 },
+  { url: "/private-label-security-camera-supplier", changefreq: "weekly", priority: 0.95 },
+  { url: "/non-chinese-soc-camera-manufacturer", changefreq: "monthly", priority: 0.85 },
+  { url: "/full-solution-oem-camera-manufacturer", changefreq: "monthly", priority: 0.85 },
+  { url: "/oem-camera-manufacturer-middle-east", changefreq: "monthly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-india", changefreq: "monthly", priority: 0.8 },
+
+
 
   // Main navigation pages - weekly updates
   { url: "/about", changefreq: "weekly", priority: 0.8 },
   { url: "/innovation", changefreq: "weekly", priority: 0.8 },
   { url: "/contact", changefreq: "weekly", priority: 0.8 },
-  { url: "/partner-with-us", changefreq: "weekly", priority: 0.8 },
 
   // Product series pages
   { url: "/r-series", changefreq: "weekly", priority: 0.8 },
@@ -125,7 +146,6 @@ const staticPages = [
   { url: "/thermal-camera", changefreq: "weekly", priority: 0.8 },
   { url: "/anpr-camera", changefreq: "weekly", priority: 0.8 },
   { url: "/4kcamera", changefreq: "weekly", priority: 0.8 },
-  { url: "/edgeaicamera", changefreq: "weekly", priority: 0.8 },
   { url: "/4gcamera", changefreq: "weekly", priority: 0.8 },
 
   // Individual product pages
@@ -142,15 +162,10 @@ const staticPages = [
   { url: "/4g-dome-ptz-camera", changefreq: "weekly", priority: 0.8 },
   { url: "/4g-mini-bullet-camera", changefreq: "weekly", priority: 0.8 },
   { url: "/cloudxvr", changefreq: "weekly", priority: 0.8 },
-  {
-    url: "/5g-edge-ai-camera-s-series-surveillance",
-    changefreq: "weekly",
-    priority: 0.8,
-  },
 
   // Industry application pages
   { url: "/public-safety", changefreq: "weekly", priority: 0.8 },
-  { url: "/trafic-management", changefreq: "weekly", priority: 0.8 },
+  { url: "/traffic-management", changefreq: "weekly", priority: 0.8 },
   { url: "/crowd-control", changefreq: "weekly", priority: 0.8 },
   { url: "/smart-cities", changefreq: "weekly", priority: 0.8 },
   { url: "/remote-security", changefreq: "weekly", priority: 0.8 },
@@ -189,15 +204,111 @@ const staticPages = [
   { url: "/blog", changefreq: "weekly", priority: 0.8 },
 
   // Thank you pages
-  { url: "/thank-you", changefreq: "monthly", priority: 0.3 },
-  { url: "/thanks", changefreq: "monthly", priority: 0.3 },
+  // { url: "/thank-you", changefreq: "monthly", priority: 0.3 },
+  // { url: "/thanks", changefreq: "monthly", priority: 0.3 },
 
   // PDF pages
   { url: "/wifi-ptz-camera", changefreq: "monthly", priority: 0.6 },
 
+  // Event pages
+  { url: "/event", changefreq: "monthly", priority: 0.6 },
+  { url: "/ifsec-india-2026", changefreq: "weekly", priority: 0.9 },
+  { url: "/event/ifsec-india-2025", changefreq: "monthly", priority: 0.6 },
+
   // Miscellaneous
   { url: "/robotics", changefreq: "weekly", priority: 0.8 },
-  { url: "/autoplay", changefreq: "monthly", priority: 0.4 },
+  // /autoplay is Disallow'd in robots.txt — a blocked URL must not be
+  // advertised as indexable in the sitemap.
+  // { url: "/autoplay", changefreq: "monthly", priority: 0.4 },
+  // === GEO Country Pages (Added 2026-04-19) ===
+  { url: "/cctv-camera-manufacturer-uae", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-saudi-arabia", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-uk", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-canada", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-japan", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-singapore", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-vietnam", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-taiwan", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-germany", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-south-korea", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-thailand", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-turkey", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-malaysia", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-philippines", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-brazil", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-sweden", changefreq: "weekly", priority: 0.85 },
+  { url: "/cctv-camera-manufacturer-france", changefreq: "weekly", priority: 0.85 },
+  // === Alternative-To Pages ===
+  { url: "/alternative-to-chinese-cameras", changefreq: "weekly", priority: 0.9 },
+  // === Use-Case Landing Pages ===
+  { url: "/smart-city-cctv-solutions", changefreq: "weekly", priority: 0.85 },
+  { url: "/banking-finance-cctv-manufacturer", changefreq: "weekly", priority: 0.85 },
+  // === Smart Home OEM Pages ===
+  { url: "/smart-home-oem-camera-manufacturer", changefreq: "weekly", priority: 0.85 },
+  { url: "/white-label-baby-monitor-manufacturer", changefreq: "weekly", priority: 0.85 },
+  { url: "/white-label-pet-camera-manufacturer", changefreq: "weekly", priority: 0.85 },
+  // === Technology Pages ===
+  { url: "/anpr-camera-manufacturer", changefreq: "weekly", priority: 0.85 },
+  { url: "/edge-ai-camera-manufacturer", changefreq: "weekly", priority: 0.85 },
+  // === Compliance Pages ===
+  { url: "/gdpr-compliant-surveillance-manufacturer", changefreq: "weekly", priority: 0.85 },
+  // === Other Key Pages ===
+  { url: "/complete-surveillance-solutions", changefreq: "weekly", priority: 0.85 },
+  { url: "/product-portfolio", changefreq: "weekly", priority: 0.85 },
+  // === Reconciled with production sitemap (added 2026-07-30) ===
+  { url: "/alternative-to-hikvision", changefreq: "weekly", priority: 0.9 },
+  { url: "/alternative-to-dahua", changefreq: "weekly", priority: 0.9 },
+  { url: "/compliance-documents", changefreq: "monthly", priority: 0.7 },
+  { url: "/sample-request", changefreq: "monthly", priority: 0.6 },
+  { url: "/tools/ndaa-compliance-checker", changefreq: "monthly", priority: 0.7 },
+  { url: "/tools/chinese-camera-restrictions-map", changefreq: "monthly", priority: 0.7 },
+
+  // === Live indexable routes that were missing from the sitemap entirely ===
+  // ADI-013 (2026-11-14): only priority country pages are listed; the rest are
+  // "noindex, follow" (see INDEXED_COUNTRY_PAGES in src/seo/pageMetadata.js).
+  // ADI-005: /us replaces the two other USA pages (301s in next.config.js).
+  // ADI-006: /edgeaicamera (Edge AI Box Camera) is a separate product page,
+  // linked from the nav, US and NDAA pages, so it is listed again.
+  { url: "/edgeaicamera", changefreq: "weekly", priority: 0.8 },
+  // Verified 200 on production. Deliberately NOT added: /blog/qualcomm-soc-future-edge-ai-surveillance-
+  // cameras (canonicalised to the landing page of the same name).
+  { url: "/oem-services", changefreq: "weekly", priority: 0.8 },
+  { url: "/odm-services", changefreq: "weekly", priority: 0.8 },
+  { url: "/jdm-services", changefreq: "weekly", priority: 0.8 },
+  { url: "/pcb-assembly-service", changefreq: "weekly", priority: 0.8 },
+  { url: "/ndaa-compliance", changefreq: "weekly", priority: 0.8 },
+  { url: "/bis-er-certification", changefreq: "weekly", priority: 0.8 },
+  { url: "/stqc-compliant-cctv-cameras", changefreq: "weekly", priority: 0.8 },
+  { url: "/custom-cctv-camera-manufacturer", changefreq: "weekly", priority: 0.8 },
+  { url: "/start-your-own-cctv-brand", changefreq: "weekly", priority: 0.8 },
+  { url: "/oem-white-label-platform", changefreq: "weekly", priority: 0.8 },
+  { url: "/oem-camera-manufacturer-europe", changefreq: "weekly", priority: 0.8 },
+  { url: "/cctv-oem-for-telecom-isp", changefreq: "weekly", priority: 0.8 },
+  { url: "/qualcomm-edge-ai-camera-manufacturer", changefreq: "weekly", priority: 0.8 },
+  { url: "/qualcomm-soc-future-edge-ai-surveillance-cameras", changefreq: "weekly", priority: 0.8 },
+  { url: "/edge-ai-cctv-cameras", changefreq: "weekly", priority: 0.8 },
+  { url: "/eco-series", changefreq: "weekly", priority: 0.8 },
+  { url: "/global-presence", changefreq: "weekly", priority: 0.8 },
+  { url: "/us", changefreq: "weekly", priority: 0.8 },
+  { url: "/news", changefreq: "weekly", priority: 0.8 },
+  { url: "/case-study/white-label-edge-ai-camera-japan", changefreq: "monthly", priority: 0.7 },
+  // Static (non-CMS) blog posts — these live in app/blog/<slug>/ and are never
+  // returned by the CMS fetch below, so they have to be listed explicitly.
+  { url: "/blog/the-complete-guide-to-ndaa-compliant-surveillance-cameras", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/bis-er-01-certified-cctv-camera-companies-india", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/china-plus-one-strategy-cctv-manufacturing", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/comparing-qualcomm-ambarella-novatek-for-cctv", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/geopolitics-of-guts-why-non-chinese-soc-is-new-baseline", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/how-to-choose-oem-cctv-manufacturer", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/how-to-choose-oem-cctv-manufacturer-checklist", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/how-to-migrate-cctv-brand-from-chinese-soc", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/ndaa-compliant-cctv-cameras-buyers-guide", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/oem-cctv-camera-moq-explained", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/supply-chain-diversification-2026", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/supply-chain-diversification-cctv-manufacturing", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/white-label-vs-branded-cctv-cameras", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/white-label-vs-private-label-cctv-cameras", changefreq: "monthly", priority: 0.6 },
+  { url: "/blog/why-surveillance-needs-built-in-vms-cloud", changefreq: "monthly", priority: 0.6 },
 ];
 
 // Function to fetch blog URLs from API
@@ -223,12 +334,10 @@ async function fetchBlogUrls() {
     };
 
     // Try multiple possible API endpoints
+    // Use ONLY the published endpoint so drafts/unpublished posts can never
+    // enter the sitemap. Do not fall back to getAllBlogs (no status filter).
     const possibleEndpoints = [
-      `${API_URL}/api/blogs/getAllBlogs?page=1&limit=1000`, // Correct endpoint
-      `${API_URL}/api/blogs?page=1&limit=1000&status=published`, // New vmukti endpoint
-      `${API_URL}/api/blogs?page=1&limit=1000`, // New endpoint without status filter
-      `${API_URL}/getAllBlogs?page=1&limit=1000`, // Legacy endpoint
-      `${API_URL}/blogs?page=1&limit=1000`, // Direct blogs endpoint
+      `${API_URL}/api/blogs?page=1&limit=1000&status=published`,
     ];
 
     let response;
@@ -277,8 +386,22 @@ async function fetchBlogUrls() {
         lastmod: blog.updatedAt || blog.createdAt || blog.date,
       }));
 
-      console.log(`Successfully fetched ${blogUrls.length} blog URLs`);
-      return blogUrls;
+      // De-duplicate by URL — the CMS can return the same slug more than once.
+      // Also drop any entry that failed to resolve a slug (/blog/undefined),
+      // and any slug that next.config.js 301-redirects elsewhere (a sitemap
+      // must advertise the destination, never the redirecting URL).
+      const seenUrls = new Set();
+      const uniqueBlogUrls = blogUrls.filter((b) => {
+        if (!b.url || b.url === "/blog/undefined" || seenUrls.has(b.url)) return false;
+        if (REDIRECTED_BLOG_URLS.has(b.url)) return false;
+        seenUrls.add(b.url);
+        return true;
+      });
+
+      console.log(
+        `Successfully fetched ${blogUrls.length} blog URLs (${uniqueBlogUrls.length} unique after de-duplication)`
+      );
+      return uniqueBlogUrls;
     }
 
     console.log("No blogs found or API response format unexpected");
@@ -309,6 +432,19 @@ async function createSitemap() {
     // Fetch blog URLs
     const blogUrls = await fetchBlogUrls();
     console.log(`Found ${blogUrls.length} blog URLs`);
+
+    // Safety guardrail: never write an incomplete sitemap.
+    // If the CMS fetch failed or returned an implausibly low number of
+    // published blogs, abort WITHOUT touching the existing sitemap files.
+    const MIN_EXPECTED_BLOGS = 100;
+    if (blogUrls.length < MIN_EXPECTED_BLOGS) {
+      console.error(
+        `ABORT: only ${blogUrls.length} blog URL(s) fetched (expected >= ${MIN_EXPECTED_BLOGS}). ` +
+        `Refusing to overwrite the sitemap with an incomplete blog set. ` +
+        `Check the CMS API before regenerating.`
+      );
+      process.exit(1);
+    }
 
     // Add lastmod to static pages
     const staticPagesWithLastmod = staticPages.map(page => ({
@@ -354,7 +490,7 @@ async function createSitemap() {
         sitemap.write(url);
       });
 
-sitemap.end();
+      sitemap.end();
 
       // Wait for this sitemap to complete
       await streamToPromise(sitemap);
@@ -372,8 +508,7 @@ sitemap.end();
     console.log("\nSitemap Summary:");
     console.log(`- Homepage: 1 URL (priority: 1.0, changefreq: daily)`);
     console.log(
-      `- Static pages: ${
-        staticPages.length - 1
+      `- Static pages: ${staticPages.length - 1
       } URLs (priority: 0.8, changefreq: weekly)`
     );
     console.log(

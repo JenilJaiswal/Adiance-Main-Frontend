@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+"use client";
+
+import React, { useRef, useState } from 'react';
+import { useNavigate } from '@/compat/react-router-dom';
 import {
   Box,
   Typography,
@@ -8,10 +10,13 @@ import {
   Alert,
   CircularProgress
 } from '@mui/material';
-import { sendContactEmail } from '../AdianceAdmin/api/blogs';
+import Honeypot, { isHoneypotFilled } from './Honeypot';
+import BotCheck, { sendLead } from './BotCheck';
 
 const ContactForm = ({ redirectUrl = "/thank-you" }) => {
   const navigate = useNavigate();
+  const botRef = useRef(null);
+  const [errorMessage, setErrorMessage] = useState('');
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -29,25 +34,92 @@ const ContactForm = ({ redirectUrl = "/thank-you" }) => {
     }));
   };
 
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setIsSubmitting(true);
+  //   setSubmitStatus(null);
+
+  //   try {
+  //     await sendContactEmail(formData);
+  //     navigate(redirectUrl);
+  //     // setSubmitStatus('success');
+  //     setFormData({
+  //       fullName: '',
+  //       email: '',
+  //       phone: '',
+  //       message: ''
+  //     });
+  //   } catch (error) {
+  //     setSubmitStatus('error');
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // ADI-017: spam bot filled the hidden field. Send and count nothing.
+    if (isHoneypotFilled(e)) {
+      setSubmitStatus('success');
+      return;
+    }
     setIsSubmitting(true);
     setSubmitStatus(null);
 
     try {
-      await sendContactEmail(formData);
-      navigate(redirectUrl);
-      // setSubmitStatus('success');
+      // 1. Contact email (same payload sendContactEmail used to send)
+      const emailPayload = {
+        name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+        formType: "Adiance Website-(Blog)",
+        domain: "Adiance",
+      };
+
+      // 2. CRM lead
+      const crmPayload = {
+        name: formData.fullName, // Blog uses fullName
+        mobile: formData.phone,
+        email: formData.email,
+        company: "N/A",           // Default for blog leads
+        location: "N/A",          // Default for blog leads
+        clientCategory: "Dealer",
+        industryType: "N/A",
+        source: "Adiance Website-(Blog)", // Changed source to track origin
+        customerType: "Dealer",
+        requirement: [],
+        customerQuantity: "0", // Default for blog leads,
+        domain: "Adiance",
+      };
+
+      // 3. Both go through /api/lead, which checks the bot token first
+      const token = await botRef.current?.getToken();
+      const results = await sendLead(token, [
+        { to: "send-email-adiance", body: emailPayload },
+        { to: "crm-lead", body: crmPayload },
+      ]);
+      if (!results.every((r) => r.ok)) throw new Error("Lead API failed");
+
+      // Success Actions
       setFormData({
         fullName: '',
         email: '',
         phone: '',
         message: ''
       });
+      
+      // Navigate to success/redirect URL
+      navigate(redirectUrl);
+
     } catch (error) {
+      console.error("Submission Error:", error);
+      // Bot check / rate limit / network messages are written for visitors
+      setErrorMessage(error.status ? error.message : '');
       setSubmitStatus('error');
-    } finally {
       setIsSubmitting(false);
+    } finally {
+      botRef.current?.reset();
     }
   };
 
@@ -93,11 +165,12 @@ const ContactForm = ({ redirectUrl = "/thank-you" }) => {
 
       {submitStatus === 'error' && (
         <Alert severity="error" sx={{ marginBottom: '16px' }}>
-          Sorry, there was an error sending your message. Please try again.
+          {errorMessage || 'Sorry, there was an error sending your message. Please try again.'}
         </Alert>
       )}
 
       <Box component="form" onSubmit={handleSubmit}>
+        <Honeypot />
         <TextField
           fullWidth
           name="fullName"
@@ -191,6 +264,8 @@ const ContactForm = ({ redirectUrl = "/thank-you" }) => {
             },
           }}
         />
+
+        <BotCheck ref={botRef} action="blog_contact" style={{ marginBottom: '12px' }} />
 
         <Button
           type="submit"

@@ -1,10 +1,12 @@
+"use client";
+
 import React from "react";
 import { Typography } from "@mui/material";
-import Header from "./Header";
+import Header from "./Header/Header";
 import NavHeader from "./NavHeader";
-import Footer from "./Footer";
+import Footer from "./Footer/Footer";
 import { Helmet } from "react-helmet";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/compat/react-router-dom";
 
 const TermsOfService = () => {
   const location = useLocation(); // Get the current route
@@ -18,12 +20,28 @@ const TermsOfService = () => {
           name="description"
           content="Review Adiance Technologies' Terms of Service to understand our policies, responsibilities, and guidelines for using our products and services."
         />
+        <meta name="keywords" content="terms of service, Adiance policies" />
+        <meta property="og:title" content="Terms of Service - Adiance Technologies" />
+        <meta property="og:description" content="Review Adiance Technologies' Terms of Service to understand our policies, responsibilities, and guidelines for using our products and services." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:site_name" content="Adiance Technologies" />
+        <meta property="og:image" content="https://www.adiance.com/images/Logo.webp" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@adiancetech" />
+        <meta name="twitter:title" content="Terms of Service - Adiance Technologies" />
+        <meta name="twitter:description" content="Review Adiance Technologies' Terms of Service to understand our policies and guidelines." />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
       <Header />
       <NavHeader text={"Terms of service"} />
       <div style={{ margin: "5% 10%" }}>
-        <Typography variant="h6" gutterBottom>
+        {/* Checklist heading-hierarchy audit (2026-09-10): was variant="h6" with
+            no `component` override, so MUI rendered a real <h6> here — right
+            after the page's now-real <h1> (NavHeader), skipping h2-h5. This
+            line isn't a content heading anyway, so it's now a <p>, not a
+            heading at all; the real section titles below become <h2>. */}
+        <Typography variant="h6" component="p" gutterBottom>
           Last updated: January 25th, 2021
         </Typography>
         <Typography variant="body1" paragraph>
@@ -34,11 +52,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Your relationship with Adiance
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Your use of Adiance’s products, software, services and web
@@ -59,11 +78,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Accepting the Terms
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   In order to use the Services, you must first agree to the
@@ -92,11 +112,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Language of the Terms
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Where Adiance has provided you with a translation of the
@@ -117,11 +138,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Provision of the Services by Adiance
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Adiance is constantly innovating in order to provide the best
@@ -146,11 +168,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Use of the Services by you
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   You agree to use the Services only for purposes that are
@@ -195,11 +218,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Privacy and your personal information
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   For information about Adiance’s data protection practices,
@@ -216,11 +240,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Content in the Services
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   You understand that all information (such as data files,
@@ -300,11 +325,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Other content
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   The Services may include hyperlinks to other web sites or
@@ -333,11 +359,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Proprietary rights
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   You acknowledge and agree that Adiance owns all legal right,
@@ -393,11 +420,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               License from Adiance
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Adiance gives you a personal, worldwide, royalty-free,
@@ -432,11 +460,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Content license from you
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   You retain copyright and any other rights you already hold in
@@ -450,11 +479,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Software updates
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   The Software which you use may automatically download and
@@ -472,11 +502,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Ending your relationship with Adiance
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   The Terms will continue to apply until terminated by either
@@ -534,11 +565,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               EXCLUSION OF WARRANTIES
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   NOTHING IN THESE TERMS, INCLUDING SECTIONS 14 AND 15, SHALL
@@ -606,11 +638,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               LIMITATION OF LIABILITY
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   SUBJECT TO OVERALL PROVISION IN PARAGRAPH 14.1 ABOVE, YOU
@@ -682,11 +715,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Indemnification
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   You agree to defend, indemnify, and hold us harmless,
@@ -716,11 +750,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Copyright and trade mark policies
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   It is Adiance’s policy to respond to notices of alleged
@@ -736,11 +771,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Advertisement
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Some of the Services are supported by advertising revenue and
@@ -767,11 +803,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Taxes, Raffles and Auctions.
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   If there are taxes, other governmental charges or any other
@@ -810,11 +847,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Changes to the Terms
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Adiance may make changes to the Terms from time to time.
@@ -832,11 +870,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Dispute Resolution
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Arbitration – If any dispute, claim or controversy (“Claims”)
@@ -912,11 +951,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Force Majeure
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   Adiance will be excused from performance under this Agreement
@@ -934,11 +974,12 @@ const TermsOfService = () => {
           <li>
             <Typography
               variant="h6"
+              component="h2"
               style={{ marginTop: "2.5%", marginBottom: "1%" }}
             >
               Miscellaneous
             </Typography>
-            <Typography variant="body1">
+            <Typography component="div" variant="body1">
               <ul>
                 <li>
                   These Terms of Use and any policies or operating rules posted

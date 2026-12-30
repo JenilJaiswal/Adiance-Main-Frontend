@@ -1,27 +1,40 @@
+"use client";
+
 import React from "react";
 
 // Array of image URLs
 const imageUrls = [
-  // "/images/Adiance-Banner-001.jpg",
-  "/images/innovation-header.jpg",
-  "/images/product-header.jpg",
-  // "/images/Adiance-Banner-003.jpg",
+  // "/images/Adiance-Banner-001.webp",
+  "/images/innovation-header.webp",
+  "/images/product-header.webp",
+  // "/images/Adiance-Banner-003.webp",
 ];
 
-const getRandomImageUrl = () => {
-  // Generate a random index to select a random image from the array
-  const randomIndex = Math.floor(Math.random() * imageUrls.length);
-  return imageUrls[randomIndex];
+// Deterministic pick instead of Math.random(): a random image on every render
+// caused an SSR/client hydration mismatch (server picks one image, the client
+// re-render can pick another) and made the header image non-reproducible for
+// testing. Hashing the page's own title text keeps the pick stable across
+// server and client for a given page, while still varying page to page.
+const getImageUrlFor = (text) => {
+  if (!text) return imageUrls[0];
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  }
+  return imageUrls[hash % imageUrls.length];
 };
 
 const NavHeader = ({ text }) => {
-  // Get a random image URL
-  const randomImageUrl = getRandomImageUrl();
+  const imageUrl = getImageUrlFor(text);
 
   return (
     <div className="nav-header">
-      <img src={randomImageUrl} alt="Header" className="header-image" />
-      <div className="text-overlay">{text}</div>
+      <img src={imageUrl} alt="Header" className="header-image" loading="eager" fetchpriority="high" decoding="async" width="1440" height="400" />
+      {/* Checklist heading-hierarchy audit (2026-09-10): this was a plain <div>,
+          meaning any page whose only visible title comes from <NavHeader> (Privacy
+          Policy, Terms of Service, Warranty pages, etc.) shipped with NO <h1> at
+          all. Now a real <h1>, same visual styling via .text-overlay. */}
+      <h1 className="text-overlay">{text}</h1>
 
       <style jsx>{`
         .nav-header {
