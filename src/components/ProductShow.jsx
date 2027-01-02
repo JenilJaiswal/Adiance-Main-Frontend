@@ -567,7 +567,7 @@ function ProductShow({ productTitle, imgIdx }) {
       title: "AMBICAM 4G Dome Camera (VM-72AD4G210C)",
       description:
         "Ambicam 4G Dome smart cloud cameras are a professional surveillance system for your School Bus or Vehicle and remote Location monitoring. 4G Dome cameras work 24/7 via cloud to help you monitor every minute of the day. Easy to install and use, the bullet cameras even save your costs. Order your very own Ambicam 4G dome smart cameras today. With unparalleled 4G video capabilities, you cannot go wrong with this one!",
-      imgUrl: "/images/P9-AMBICAM-4g-dome-camera-VM-72AD4G210C-02.webp",
+      imgUrl: "/images/P9-AMBICAM-4G-Dome-Camera-VM-72AD4G210C-02.webp",
       benefits: [
         "Cloud/4G monitoring for optimum security and reliability",
         "HD streams to make every detail visible",
@@ -621,7 +621,7 @@ function ProductShow({ productTitle, imgIdx }) {
       title: "AMBICAM H.265+ 4G Dome PTZ Camera (VM-72BPTZ410AC)",
       description:
         "Ambicam 4G H.265+ Dome PTZ smart cloud cameras are a professional surveillance system for cover wide area and camera works by moving the camera in different directions using PTZ Option to get a whole picture of the surveillance area and zooming in for further detail of security events. The pan, tilt, and zoom capabilities make it possible to monitor large areas with a single camera. 4G H.265+ Dome PTZ cameras work 24/7 via cloud to help you monitor every minute of the day. Easy to install and use, the bullet cameras even save your costs. Order your very own Ambicam 4G dome PTZ smart cameras today.",
-      imgUrl: "/images/P7-AMBICAM-4g-dome-ptz-camera-VM-72BPTZ410AC-02.webp",
+      imgUrl: "/images/P7-AMBICAM-4G-Dome-PTZ-Camera-VM-72BPTZ410AC-02.webp",
       benefits: [
         "Cloud/4G monitoring for optimum security and reliability",
         "HD streams to make every detail visible",

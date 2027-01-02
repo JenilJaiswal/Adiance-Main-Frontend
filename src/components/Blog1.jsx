@@ -283,63 +283,13 @@ const Blog1 = () => {
       {/* Prevent horizontal scroll */}
 
       <Helmet>
-        <title>
-          {blog.content?.metaTitle ||
-            blog.metadata?.metaTitle ||
-            blog.content?.title ||
-            "Adiance Blog"}
-        </title>
-        <meta
-          name="description"
-          content={
-            blog.content?.metaDescription ||
-            blog.metadata?.metaDescription ||
-            ""
-          }
-        />
-        <meta name="robots" content="index, follow" />
-        <meta
-          property="og:title"
-          content={
-            blog.content?.metaTitle ||
-            blog.metadata?.metaTitle ||
-            blog.content?.title ||
-            ""
-          }
-        />
-        <meta
-          property="og:description"
-          content={
-            blog.content?.metaDescription ||
-            blog.metadata?.metaDescription ||
-            ""
-          }
-        />
-        <meta property="og:url" content={currentUrl} />
-        <meta property="og:type" content="article" />
-        <meta property="og:site_name" content="Adiance Technologies" />
-        <meta property="og:image" content={mainImageOg} />
-        <meta property="og:locale" content="en_US" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@adiancetech" />
-        <meta
-          name="twitter:title"
-          content={
-            blog.content?.metaTitle ||
-            blog.metadata?.metaTitle ||
-            blog.content?.title ||
-            ""
-          }
-        />
-        <meta
-          name="twitter:description"
-          content={
-            blog.content?.metaDescription ||
-            blog.metadata?.metaDescription ||
-            ""
-          }
-        />
-        <meta name="twitter:image" content={mainImageOg} />
+        {/*
+          2 Jan 2027: title, description, robots, Open Graph and Twitter tags
+          are emitted server-side by app/blog/[urlTitle]/page.jsx (including
+          the shortened SNIPPET_OVERRIDES titles). Setting them again here
+          replaced the server title with the raw CMS meta title after the page
+          loaded, so visitors and crawlers saw two different titles.
+        */}
         {/*
           Canonical, Article/BlogPosting and BreadcrumbList JSON-LD are all
           emitted server-side by app/blog/[urlTitle]/page.jsx. They were being
